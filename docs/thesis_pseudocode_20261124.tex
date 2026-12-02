@@ -201,7 +201,6 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
     \ForAll{停留期間內需檢查的時刻 $t_j(s)$}
       \State $v_j^{+} \gets v_j(p_{i-1}^{+})$；\ $v_j^{-} \gets v_j(p_i^{-})$ \Comment{兩端點的值，取靠段內一側的極限}
       \State $k_j \gets (v_j^{-} - v_j^{+}) / (p_i - p_{i-1})$；\ $a_j \gets v_j^{+} - k_j\, p_{i-1}$ \Comment{段內 $v_j(s) = a_j + k_j s$}
-      % 實作註記：ours.py 以段內兩個非端點的點代入求同一條直線，與取端點單側極限的結果相同。
       \If{$k_j > 0$} \State $u \gets \min\bigl(u,\ (M - a_j)/k_j\bigr)$ \Comment{$v_j(s) \le M \iff s \le (M-a_j)/k_j$}
       \ElsIf{$k_j < 0$} \State $\ell \gets \max\bigl(\ell,\ (M - a_j)/k_j\bigr)$ \Comment{$v_j(s) \le M \iff s \ge (M-a_j)/k_j$}
       \ElsIf{$a_j > M$} \State $\ell \gets +\infty$ \Comment{整段不可行}

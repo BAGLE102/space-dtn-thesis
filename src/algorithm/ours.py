@@ -118,21 +118,30 @@ def candidate_range(P, c, head):
 # 細緻檢查（三個 filter 共用）
 # ---------------------------------------------------------------------------
 
+def lim(O, t, side):
+    """段端點的內側極限。
+
+    檢查時刻 t 隨 s 往後移動時：左端 p 取 s → p⁺，t 從右邊靠近，用右極限；
+    右端 q 取 s → q⁻，t 從左邊靠近，用左極限。side = 1 表示左端，−1 表示右端。
+    """
+    return O.right(t) if side > 0 else O.left(t)
+
+
 def solve_region(P, lo, hi, bps, feas, vals):
     """在 [lo, hi] 找出所有可行的出發時間 s。
 
     bps        切點：s 移動到這些位置時，某個檢查點會碰到 O_n 的變化點
     feas(s)    用 validate.py 的規則直接判斷 s 是否可行（給切點用）
-    vals(s, m) 這一段的各檢查點的「合計水位」，m 是段中點，用來決定
-               這一段內有哪些舊變化點落在停留期間
+    vals(s, m, side) 這一段各檢查點的「合計水位」；m 是段中點，用來決定這一段內
+               有哪些舊變化點落在停留期間；side 決定取左端或右端的內側極限
 
     步驟：
     1. 用切點把 [lo, hi] 切成好幾段。
     2. 每個切點本身用 feas 直接檢查（切點上可能有跳變，要用原規則確認）。
     3. 每一段內，每個檢查點的合計水位都是 s 的一次式。
-       取 1/3 點 e、2/3 點 g 各算一次，得到斜率 k。
-       （在段內部取點，才保證落在同一條直線上，避開端點的跳變或轉彎。）
-    4. 解 v(e) + k × (s − e) ≤ M：
+       用兩端的內側極限 v(p⁺)、v(q⁻) 算斜率 k = (v(q⁻) − v(p⁺)) ÷ (q − p)。
+       （取內側極限，才是這一段那條直線的端點值；切點本身由步驟 2 另外檢查。）
+    4. 解 v(p⁺) + k × (s − p) ≤ M：
            k > 0 → 得到上界 H
            k < 0 → 得到下界 L
            k = 0 → 值超過 M 就整段不行
@@ -144,18 +153,18 @@ def solve_region(P, lo, hi, bps, feas, vals):
     pts = sorted({lo, hi} | {b for b in bps if lo < b < hi})
     res = [(p, p) for p in pts if feas(p)]                 # 步驟 2
     for p, q in zip(pts, pts[1:]):                          # 每一段 (p, q)
-        e, g, m = p + (q - p) / 3, p + 2 * (q - p) / 3, (p + q) / 2
+        m = (p + q) / 2
         L, H, ok = p, q, True
-        for va, vb in zip(vals(e, m), vals(g, m)):          # 每個檢查點
-            k = (vb - va) / (g - e)                         # 步驟 3：斜率
+        for va, vb in zip(vals(p, m, 1), vals(q, m, -1)):          # 每個檢查點
+            k = (vb - va) / (q - p)                         # 步驟 3：斜率
             if k == 0:
                 if va > P.M:
                     ok = False
                     break
             elif k > 0:
-                H = min(H, e + (P.M - va) / k)              # 上界
+                H = min(H, p + (P.M - va) / k)              # 上界
             else:
-                L = max(L, e + (P.M - va) / k)              # 下界
+                L = max(L, p + (P.M - va) / k)              # 下界
         if ok and L <= H:
             res.append((L, H))
     return merge(res)                                       # 步驟 5
@@ -181,9 +190,9 @@ def source_filter(P, c, parts):
             continue
         verts = O.between(P.g, hi + d)
 
-        def vals(s, m):
+        def vals(s, m, side):
             """出發時間為 s 時，各檢查點的合計水位。"""
-            res = [O.right(P.g) + P.S, O.top(s) + P.S]          # g 與 s：整包都在
+            res = [O.right(P.g) + P.S, lim(O, s, side) + P.S]          # g 與 s：整包都在
             for x in O.between(P.g, m + d):
                 res.append(O.top(x) + P.S - ramp(x, s, s + d, P.S))  # 送出中
             return res
@@ -210,9 +219,9 @@ def destination_filter(P, c, parts):
             continue
         verts = O.between(lo + c.d, hi + c.d + d)
 
-        def vals(s, m):
+        def vals(s, m, side):
             h, A = s + c.d, s + c.d + d             # 開始收、收完
-            res = [O.left(A) + P.S]                 # 收完前一瞬間：整包
+            res = [lim(O, A, side) + P.S]                 # 收完前一瞬間：整包
             for x in O.between(m + c.d, m + c.d + d):
                 res.append(O.top(x) + ramp(x, h, A, P.S))   # 收的過程中
             return res
@@ -257,13 +266,14 @@ def buffer_filter(P, parts, L1, c2):
             out.append((lo, hi))
             continue
 
-        def vals(s, m):
+        def vals(s, m, side):
             """s2 = s 時各檢查點的合計水位。"""
             k = star(s)
             h, A, f = k + dl, k + dl + d1, s + d2       # 開始收、收完、送完
             own = lambda x: ramp(x, h, A, P.S) - ramp(x, s, f, P.S)   # 已收 − 已送
             hm = star(m) + dl
-            res = [O.top(A) + own(A), O.top(s) + own(s)]   # 收完、開始送這兩刻
+            moving = m - dl - gap < L1.hi          # 前一跳未卡住：A 隨 s 移動
+            res = [(lim(O, A, side) if moving else O.top(A)) + own(A), lim(O, s, side) + own(s)]   # 收完、開始送這兩刻
             for x in O.between(hm, m + d2):
                 res.append(O.top(x) + own(x))           # 停留期間的舊變化點
             return res

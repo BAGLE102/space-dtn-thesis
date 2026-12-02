@@ -67,6 +67,15 @@ def candidate_range(P, c, head):
     return parts
 
 
+def lim(O, t, side):
+    """段端點的內側極限。
+
+    檢查時刻 t 隨 s 往後移動時：左端 p 取 s → p⁺，t 從右邊靠近，用右極限；
+    右端 q 取 s → q⁻，t 從左邊靠近，用左極限。side = 1 表示左端，−1 表示右端。
+    """
+    return O.right(t) if side > 0 else O.left(t)
+
+
 def solve_region(P, lo, hi, bps, feas, vals):
     """在 [lo, hi] 找出全部可行時間。
 
@@ -75,18 +84,18 @@ def solve_region(P, lo, hi, bps, feas, vals):
     pts = sorted({lo, hi} | {b for b in bps if lo < b < hi})
     res = [(p, p) for p in pts if feas(p)]
     for p, q in zip(pts, pts[1:]):
-        e, g, m = p + (q - p) / 3, p + 2 * (q - p) / 3, (p + q) / 2
+        m = (p + q) / 2
         L, H, ok = p, q, True
-        for va, vb in zip(vals(e, m), vals(g, m)):
-            k = (vb - va) / (g - e)
+        for va, vb in zip(vals(p, m, 1), vals(q, m, -1)):
+            k = (vb - va) / (q - p)
             if k == 0:
                 if va > P.M:
                     ok = False
                     break
             elif k > 0:
-                H = min(H, e + (P.M - va) / k)
+                H = min(H, p + (P.M - va) / k)
             else:
-                L = max(L, e + (P.M - va) / k)
+                L = max(L, p + (P.M - va) / k)
         if ok and L <= H:
             res.append((L, H))
     return merge(res)
@@ -103,8 +112,8 @@ def source_filter(P, c, parts):
             continue
         verts = O.between(P.g, hi + d)
 
-        def vals(s, m):
-            res = [O.right(P.g) + P.S, O.top(s) + P.S]
+        def vals(s, m, side):
+            res = [O.right(P.g) + P.S, lim(O, s, side) + P.S]
             for x in O.between(P.g, m + d):
                 res.append(O.top(x) + P.S - ramp(x, s, s + d, P.S))
             return res
@@ -127,9 +136,9 @@ def destination_filter(P, c, parts):
             continue
         verts = O.between(lo + c.d, hi + c.d + d)
 
-        def vals(s, m):
+        def vals(s, m, side):
             h, A = s + c.d, s + c.d + d
-            res = [O.left(A) + P.S]
+            res = [lim(O, A, side) + P.S]
             for x in O.between(m + c.d, m + c.d + d):
                 res.append(O.top(x) + ramp(x, h, A, P.S))
             return res
@@ -166,12 +175,13 @@ def buffer_filter(P, parts, L1, c2):
             out.append((lo, hi))
             continue
 
-        def vals(s, m):
+        def vals(s, m, side):
             k = star(s)
             h, A, f = k + dl, k + dl + d1, s + d2
             own = lambda x: ramp(x, h, A, P.S) - ramp(x, s, f, P.S)
             hm = star(m) + dl
-            res = [O.top(A) + own(A), O.top(s) + own(s)]
+            moving = m - dl - gap < L1.hi          # 前一跳未卡住：A 隨 s 移動
+            res = [(lim(O, A, side) if moving else O.top(A)) + own(A), lim(O, s, side) + own(s)]
             for x in O.between(hm, m + d2):
                 res.append(O.top(x) + own(x))
             return res
