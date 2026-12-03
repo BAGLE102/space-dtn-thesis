@@ -425,3 +425,9 @@
 
 - `src/experiments/dtn_validation/` 補上目的地 Buffer 與完整 `Commit`，含多包提交後的窮舉比對；結果在 `output/dtn_validation_20261103/validation.jsonl`。
 - `docs/store_forward_label_20261103.md` 的多包數字來自修正前版本；正式數字待隨機拓樸實驗。
+
+## `reached[c]` 同模型漏解診斷（2026-12-03）
+
+- 現行 11/23 模型下構造六條 contact 的診斷案例：搜尋在 store-and-forward 與 cut-through 都回傳無解，但完整可行排程於 8 秒到達並通過回放驗證。
+- 根因為 `reached[c]` 合併不同 prefix，而禁止重訪依 path history 判斷；因此現行搜尋不具 completeness，不能宣稱 global earliest-arrival guarantee。
+- 保留案例與候選修正於 `docs/review/reached_prefix_counterexample_20261203.md`，重現入口為 `src/experiments/dtn_validation/diagnostics/reached_prefix_counterexample.py`。尚未修改演算法；待獨立 red-team 與 reference 驗證。
