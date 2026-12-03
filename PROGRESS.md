@@ -2,6 +2,11 @@
 
 更新日期：2026-12-03
 
+## Repository 研究狀態稽核（2026-12-03）
+
+- 新增 `docs/review/repository_state_audit_v01.md`：依程式、文件、結果與 Git 歷史分類重要檔案，列出 canonical 衝突、已確認限制及改名提案；新增 `docs/research_history_v01.md` 記錄模型演進。
+- `AGENTS.md`／`README.md` 仍指定舊 v04／aggregate quota；新實作為 continuous-time／transmission reservation。需由主研究對話裁定正式 canonical 基準，再建立 `current_research_state_v01.md`。本輪未修改研究規則或 rename。
+
 ## Repository 命名稽核第一輪（2026-12-03）
 
 - 已盤點 Git 追蹤與未追蹤路徑，建立 `docs/review/repository_naming_audit_v01.md` 與 `docs/repository_naming_convention_v01.md`。整理命名問題、候選路徑、待確認檔案、文字引用風險與建議順序。
