@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- 使用者選定 11 月研究模型為現行基準；新增 `docs/current_research_state_v01.md`，同步 AGENTS.md、README.md、交接手冊及稽核／歷史文件的狀態註記。保留 v04 原文作歷史紀錄；未執行 rename 或改動演算法。
+
 - 完成研究狀態 Repository Audit：新增重要檔案分類與衝突審查 `docs/review/repository_state_audit_v01.md`，以及版本演進 `docs/research_history_v01.md`。保留現行基準衝突待主研究對話裁定；未修改演算法、模型、結果或檔名。
 
 - 完成 repository naming audit 第一輪：新增命名規範與稽核表，涵蓋追蹤／未追蹤路徑、候選改名、待確認語意及引用風險。未執行 rename，未更動演算法或既有結果。

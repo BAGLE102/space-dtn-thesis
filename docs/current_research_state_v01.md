@@ -1,0 +1,34 @@
+# Current Research State v01
+
+更新日期：2026-12-03。使用者確認採用 **2026-11-23 的研究模型**作為現行基準。此索引只釐清文件權威性，不修改模型、演算法、實驗結果或檔名。
+
+## Canonical files
+
+| 角色 | 現行入口 | 範圍 |
+|---|---|---|
+| Problem formulation | [problem_formulation_current_20261123.md](problem_formulation_current_20261123.md) | 連續時間、contact 傳輸時段預約、逐包規劃、節點 Buffer 約束、禁止重訪 |
+| Algorithm pseudocode | [pseudocode_20261123.md](pseudocode_20261123.md) | 與 11/23 模型對應的中英文區間 Label 虛擬碼；不是最新程式的逐行說明 |
+| 論文虛擬碼稿 | [thesis_pseudocode_20261124.tex](thesis_pseudocode_20261124.tex) | 11/24 後的論文排版稿；修改前仍須與主程式及問題定義核對 |
+| 主程式 | [ours.py](../src/experiments/dtn_validation/dtn/ours.py)、[model.py](../src/experiments/dtn_validation/dtn/model.py)、[validate.py](../src/experiments/dtn_validation/dtn/validate.py) | 現有實作及回放；程式行為與文字規格的差異見下方 |
+| Buffer 方法說明 | [relay_buffer_filter_20261202.md](relay_buffer_filter_20261202.md) | 後續方法說明；端點規則仍待驗證，不視為已完成的保證 |
+| 研究演進 | [research_history_v01.md](research_history_v01.md) | 舊模型與目前模型的關係 |
+
+## Current model
+
+- Bundle 不可分割；依產生時間逐包規劃，已接受的前包排程固定。
+- 時間為連續時間；每條 contact 使用已預約傳輸時段 `F_c` 檢查獨占，不再以 v04 的 aggregate quota `R_c` 作主模型限制。
+- 各節點 Buffer 有上限；接收增加、送出釋放，占用為分段線性。來源與目的地也計入。
+- 路徑不重複經過節點。搜尋使用 contact 的可出發區間 Label，目標是單包 earliest arrival；找不到可行路徑則拒絕。
+- 文件定義 store-and-forward 與 cut-through 兩種轉送方式。程式預設是 store-and-forward；**論文主模式尚未由本次選擇決定**。
+
+## Historical model boundary
+
+[sequential_label_setting_v04.md](sequential_label_setting_v04.md)、[current_algorithm_snapshot_v01.md](current_algorithm_snapshot_v01.md)、[formal_problem_algorithm_definition_v01.md](formal_problem_algorithm_definition_v01.md) 及 `src/validation/` 是 10 月 finite-grid／aggregate quota 模型的研究紀錄。保留原文與驗證結果；不得用其正確性或效能結果直接支持 11 月模型。README 中的舊簡報與 `python -m src.experiments` 操作範例亦屬該模型。
+
+## Validation status and open decisions
+
+- [repository_state_audit_v01.md](review/repository_state_audit_v01.md) 已指出：`reached[c.id]` 的 prefix 合併與禁止重訪之間仍有漏解風險；格點 oracle 比對及回放不是連續時間全域最優證明。
+- 11/23 formulation 要求每刻 `O_n(t) + own_n(t) ≤ M`，現有程式在 `own=0` 時略過背景超量檢查；合法背景輸入與檢查範圍尚待決定。
+- 12/02 Buffer 說明中的開區段／切點端點規則尚待驗證。發現同模型反例時，依 AGENTS.md 停止後續效能比較並保存案例。
+- 論文以 cut-through 或 store-and-forward 為主模式、目的地 Buffer 與 hot spot 設定，仍待明確研究決定。不得從程式預設推定論文主模式。
+- 11/24 伺服器驗證結果是指定設定下的測試證據；不宣稱一般正確性、連續時間最優或多包聯合最優。

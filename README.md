@@ -1,35 +1,38 @@
 # Space DTN 碩士論文研究
 
-以 Label Setting 處理不可分割 bundle 的最早到達路由，納入傳輸時間、contact 剩餘容量與逐 byte buffer 占用。
+以區間 Label 搜尋不可分割 bundle 的最早到達路由，納入 contact 傳輸時段預約與逐步 Buffer 占用。
 
 ## 目前進度
 
-**目前為有限時間格點與 aggregate quota 模型的演算法原型及正確性驗證階段。** 每次處理一個 bundle；接受後更新資源，再處理下一包。不主張多包聯合最佳化、連續時間最優或已支援 transmission calendar。
+**現行研究基準是 2026-11-23 的連續時間／contact 傳輸時段預約模型。** 每次處理一個 bundle；接受後更新資源，再處理下一包。已有區間 Label 實作與指定設定下的測試；尚無一般連續時間最優或多包聯合最優保證。詳見[現行研究狀態索引](docs/current_research_state_v01.md)。
 
 - **[交接手冊（ATA 100 格式，2026-11-24）：其他 AI 接手請先讀](docs/handover/HANDOVER_ATA100_20261124.md)**
+- [現行研究狀態與文件入口](docs/current_research_state_v01.md)
+- [現行 Problem Formulation](docs/problem_formulation_current_20261123.md)
+- [對應 Algorithm Pseudocode](docs/pseudocode_20261123.md)
 - [進度與下一步](PROGRESS.md)
-- [現行研究問題、參數與演算法正式定義](docs/formal_problem_algorithm_definition_v01.md)
+- [10 月舊模型正式定義](docs/formal_problem_algorithm_definition_v01.md)
 - [研究合理性與風險審查（含兩包傳輸重疊反例）](docs/research_reality_audit_v01.md)
 - [更新紀錄](CHANGELOG.md)
 - [集中式 DTN 架構與研究假設](docs/centralized_dtn_architecture_v01.md)
-- [現行演算法 v04](docs/sequential_label_setting_v04.md)
-- [模型範圍與版本差異](docs/current_algorithm_snapshot_v01.md)
-- [正確性驗證總結](docs/algorithm_validation_summary_v01.md)
-- [符號與公式](docs/algorithm_symbols_and_equations_v01.md)
-- [逐步搜尋說明](docs/algorithm_walkthrough_v01.md)
-- [中文程式註解導讀、架構圖與流程圖](docs/code_reading_guide_v01.md)
+- [10 月 v04 演算法（歷史）](docs/sequential_label_setting_v04.md)
+- [v04 模型快照（歷史）](docs/current_algorithm_snapshot_v01.md)
+- [v04 正確性驗證總結（歷史）](docs/algorithm_validation_summary_v01.md)
+- [v04 符號與公式（歷史）](docs/algorithm_symbols_and_equations_v01.md)
+- [v04 逐步搜尋說明（歷史）](docs/algorithm_walkthrough_v01.md)
+- [v04 中文程式註解導讀、架構圖與流程圖（歷史）](docs/code_reading_guide_v01.md)
 
-## 簡報與圖解
+## 舊模型簡報與圖解
 
-- [問題、參數與演算法定義簡報（20 頁，現行）](output/presentations/整包路由_問題參數與演算法定義_v01.pptx)
-- [20 頁圖解簡報（現行，含中央架構與 Q／U 觀察）](output/presentations/整包路由_Label_Setting_圖解版_v02_中央架構與Q-U觀察.pptx)
+- [問題、參數與演算法定義簡報（20 頁，舊模型）](output/presentations/整包路由_問題參數與演算法定義_v01.pptx)
+- [20 頁圖解簡報（舊模型，含中央架構與 Q／U 觀察）](output/presentations/整包路由_Label_Setting_圖解版_v02_中央架構與Q-U觀察.pptx)
 - [17 頁圖解簡報（舊版）](output/presentations/整包路由_Label_Setting_圖解版_v01.pptx)
 - [逐步詳解簡報](output/presentations/整包路由_Label_Setting_逐步詳解_v02.pptx)
 - [17 張逐頁圖片](output/presentations/圖解版逐頁圖/)
 
 ![等待造成 buffer 超量](output/presentations/圖解版逐頁圖/diagram_11.png)
 
-## 執行驗證
+## 舊模型執行驗證
 
 ### 可替換拓樸的實驗入口
 
@@ -47,7 +50,7 @@ python -m src.experiments --config configs/walkthrough.json
 - [PPT兩包案例設定](configs/walkthrough.json)及[contact表](configs/walkthrough_contacts.csv)
 - [中文節點與半秒格點範例](configs/minimal.json)
 
-仍使用原有finite-grid／aggregate容量搜尋核心，尚未加入鏈路傳輸時段衝突檢查或實際網路傳送模擬。
+本節命令使用舊 finite-grid／aggregate quota 搜尋核心，不屬於現行 11 月模型；現行實作與驗證入口見 [dtn_validation 說明](src/experiments/dtn_validation/README.md)。
 
 PPT拓樸的[執行報告](output/experiments/ppt_topology_run_20261006/report/report.md)提供兩包路徑、每跳時間與buffer檢查。可在路由完成後，用`python -m src.experiments.report --run 執行結果資料夾`做排程重播與輸出路徑圖；這是事後檢查，不改搜尋規則。
 
@@ -63,15 +66,16 @@ python -m unittest discover -s tests -v
 
 ## 版本注意事項
 
-以 `sequential_label_setting_v04.md` 與 `current_algorithm_snapshot_v01.md` 為現行定義。檔名版本號只在同一文件系列內有意義；例如 `algorithm_pseudocode_v02.md` 是舊 M0 模型，不能拿來代替現行 v04。舊文件保留研究歷程，尚待統一整理。
+以 [現行研究狀態索引](docs/current_research_state_v01.md) 判定文件角色。11 月 Problem Formulation 與對應 pseudocode 是目前基準；v04、M0 及其測試／簡報只作歷史模型資料。檔名版本號只在同一文件系列內有意義。
 
 ## 資料夾
 
 | 路徑 | 內容 |
 |---|---|
 | docs/ | 研究筆記、定義、正確性論證、歷史版本 |
-| src/validation/ | 搜尋原型、獨立完整搜尋、驗證工具 |
-| src/experiments/ | 可設定案例的匯入、執行與結果輸出 |
+| src/validation/ | v04 舊模型搜尋原型與驗證工具 |
+| src/experiments/dtn_validation/ | 11 月模型的實作、驗證及實驗入口 |
+| src/experiments/ | 其他實驗及舊模型工具；依子資料夾文件辨識模型 |
 | configs/ | 可替換的JSON／CSV拓樸與bundle設定 |
 | tests/ | 單元測試 |
 | output/validation/ | 已保存的測試資料、結果與反例 |

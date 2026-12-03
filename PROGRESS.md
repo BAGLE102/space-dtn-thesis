@@ -2,6 +2,11 @@
 
 更新日期：2026-12-03
 
+## 現行研究基準已選定（2026-12-03）
+
+- 使用者確認採用 11 月的連續時間／contact 傳輸時段預約模型。新增 `docs/current_research_state_v01.md`，以 `docs/problem_formulation_current_20261123.md` 與 `docs/pseudocode_20261123.md` 為現行問題及演算法文件入口；10 月 v04／aggregate quota 為歷史模型。
+- 已同步 AGENTS.md、README.md 與相關稽核註記；本次未修改演算法、結果或檔名。論文主轉送模式、`own=0` 背景檢查及端點規則仍待決定／驗證。
+
 ## Repository 研究狀態稽核（2026-12-03）
 
 - 新增 `docs/review/repository_state_audit_v01.md`：依程式、文件、結果與 Git 歷史分類重要檔案，列出 canonical 衝突、已確認限制及改名提案；新增 `docs/research_history_v01.md` 記錄模型演進。

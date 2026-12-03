@@ -102,3 +102,7 @@
 ## Pending decision and next audit gate
 
 `docs/current_research_state_v01.md` 暫不建立為 Single Source of Truth，避免它與 `AGENTS.md` 同時宣稱不同研究基準。待主研究對話裁定 Conflict 1–3 後，應建立該文件，列 Current Problem／Model／Algorithm／Buffer／Forwarding／Validation／Experiments／Results／Limitations／Open Problems／Canonical Files，並同次修正入口與引用。下一輪核對 12/02 後程式與論文虛擬碼，以及 server 結果的完整 provenance。
+
+## Decision after this audit（2026-12-03）
+
+使用者已選擇 11 月研究模型作為現行基準；Conflict 1 已裁定，`docs/current_research_state_v01.md` 已建立，AGENTS.md／README.md 入口已同步。本稽核原有內容保留為決定前的審查紀錄。Conflict 2（`own=0` 背景檢查）與 Conflict 3（論文主轉送模式）仍待獨立決定；此處未改演算法。

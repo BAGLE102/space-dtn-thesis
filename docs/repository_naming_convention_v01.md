@@ -8,7 +8,7 @@
 - 同一類檔案用同一組術語，例如 `store_and_forward`、`cut_through`、`finite_grid`；不要只用「新版」、「沒有 XX」或數字序號區分模型。
 - 路徑提供分類：`docs/review/` 放審查，`docs/archive/<model>/` 放已確認的歷史模型，`output/` 放產物，`tests/` 放測試。
 - `README.md`、`AGENTS.md`、`PROGRESS.md`、`CHANGELOG.md`、`HANDOVER_CURRENT.md` 等固定入口，以及語言／工具要求的檔名（如 `__init__.py`、`Makefile`）保留慣例名稱。
-- 命名只表達角色，是否 canonical 以單一研究狀態索引及專案約定為準；建立或更新索引前，先解決相互衝突的「現行」說法。
+- 命名只表達角色，是否 canonical 以 `docs/current_research_state_v01.md` 及專案約定為準；不得由檔名中的 `current`、`latest` 或日期自行判定。
 
 ## 2. Version rules
 

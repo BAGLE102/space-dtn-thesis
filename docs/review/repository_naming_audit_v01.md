@@ -106,3 +106,7 @@
 4. 每一批正式執行前檢查撞名及完整引用，用 `git mv` 搬移，更新文字與程式引用，跑適用檢查並審查 diff。
 
 本輪沒有移動、刪除、覆蓋任何原檔。上述 proposed path 均需在「執行重新命名」獲明確指示後才可套用。
+
+## Canonical decision after this audit（2026-12-03）
+
+使用者已確認採用 11 月研究模型；正式入口見 `docs/current_research_state_v01.md`。上表對 `problem_formulation_current_20261123.md`、`pseudocode_20261123.md` 的「canonical 衝突／需確認模型」判斷已解決，但兩者的**改名目的路徑仍未批准**，且論文主轉送模式等其他待決事項不因本決定自動解決。稽核原表保留當時判讀；本輪仍未執行 rename。

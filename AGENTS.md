@@ -9,7 +9,7 @@
 
 ## 研究基準
 
-- 現行定義以 docs/sequential_label_setting_v04.md 與 docs/current_algorithm_snapshot_v01.md 為準。
+- 現行研究模型以 docs/current_research_state_v01.md 為入口；問題定義以 docs/problem_formulation_current_20261123.md 為準，演算法虛擬碼以 docs/pseudocode_20261123.md 為對應基準。10 月的 docs/sequential_label_setting_v04.md 與 docs/current_algorithm_snapshot_v01.md 是歷史 finite-grid／aggregate quota 模型，不得混入現行模型。
 - 舊 M0、無既有 buffer 占用與單節點單標籤文件只是歷史版本，不得混入現行模型。
 - 若 walkthrough、oracle 或反例顯示同模型錯誤，停止後續效能比較、保留失敗案例並提出候選修正；未經使用者確認不得直接修改演算法。
 - 圖解應簡單、清楚標記節點、contact、時間、容量與 bundle 大小。簡報使用標楷體，詳細說明置於講者備註。
