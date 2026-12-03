@@ -1,5 +1,9 @@
 # 更新紀錄
 
+## 2026-12-03
+
+- 完成 repository naming audit 第一輪：新增命名規範與稽核表，涵蓋追蹤／未追蹤路徑、候選改名、待確認語意及引用風險。未執行 rename，未更動演算法或既有結果。
+
 ## 2026-12-02
 
 - 依使用者要求，`solve_region` 移除段內 1/3、2/3 取樣，改為直接取兩端的內側極限求直線（新增 `lim`：左端用右極限、右端用左極限；固定時刻維持左右較大值），與論文寫法一致。`src/experiments/dtn_validation/dtn/ours.py` 與註解版 `src/algorithm/ours.py` 同步修改。

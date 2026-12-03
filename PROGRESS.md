@@ -1,6 +1,11 @@
 # 研究進度
 
-更新日期：2026-12-02
+更新日期：2026-12-03
+
+## Repository 命名稽核第一輪（2026-12-03）
+
+- 已盤點 Git 追蹤與未追蹤路徑，建立 `docs/review/repository_naming_audit_v01.md` 與 `docs/repository_naming_convention_v01.md`。整理命名問題、候選路徑、待確認檔案、文字引用風險與建議順序。
+- 本輪未改名、未移動既有檔案。11 月文件與專案約定的現行研究基準有衝突；先確認 canonical 模型，再執行相關 rename。
 
 ## 中繼 Buffer 方法整理（2026-12-02）
 
