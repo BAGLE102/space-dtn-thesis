@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- 新增現行模型 claim／evidence 審核 `docs/review/validation_claim_audit_20261203.md` 與 `tests/test_reached_prefix_counterexample.py`。固定反例的獨立 witness 檢查通過，搜尋在 SF／CT 兩模式均維持 expected failure；未修改核心演算法或既有結果。
+
 - 使用者選定 11 月研究模型為現行基準；新增 `docs/current_research_state_v01.md`，同步 AGENTS.md、README.md、交接手冊及稽核／歷史文件的狀態註記。保留 v04 原文作歷史紀錄；未執行 rename 或改動演算法。
 
 - 完成研究狀態 Repository Audit：新增重要檔案分類與衝突審查 `docs/review/repository_state_audit_v01.md`，以及版本演進 `docs/research_history_v01.md`。保留現行基準衝突待主研究對話裁定；未修改演算法、模型、結果或檔名。

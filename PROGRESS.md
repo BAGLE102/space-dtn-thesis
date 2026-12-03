@@ -2,6 +2,11 @@
 
 更新日期：2026-12-03
 
+## 現行模型驗證盤點與同模型反例（2026-12-03）
+
+- 新增 `docs/review/validation_claim_audit_20261203.md`：逐項對照 claim 與證據，辨識既有格點 oracle／回放的 shared-bug risk，並列出獨立 reference 的驗證順序與 baseline 公平性條件。
+- 重現 `reached[c]`／禁止重訪造成的 feasibility false negative；新增不共用 `validate.py` 的固定 witness 檢查與兩個 expected-failure 回歸測試。核心演算法未修改；同模型問題處理前，暫停以效能數字支持一般方法 claim。
+
 ## 現行研究基準已選定（2026-12-03）
 
 - 使用者確認採用 11 月的連續時間／contact 傳輸時段預約模型。新增 `docs/current_research_state_v01.md`，以 `docs/problem_formulation_current_20261123.md` 與 `docs/pseudocode_20261123.md` 為現行問題及演算法文件入口；10 月 v04／aggregate quota 為歷史模型。
