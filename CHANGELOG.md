@@ -1,5 +1,9 @@
 # 更新紀錄
 
+## 2026-12-05
+
+- 將已確認的 `reached[c]` 同模型漏解與效能 claim 暫停狀態同步至現行研究狀態索引及 README。重跑固定反例與 3 個針對性測試（2 個 expected failure）；未修改演算法、模型或實驗結果。
+
 ## 2026-12-03
 
 - 新增現行模型 claim／evidence 審核 `docs/review/validation_claim_audit_20261203.md` 與 `tests/test_reached_prefix_counterexample.py`。固定反例的獨立 witness 檢查通過，搜尋在 SF／CT 兩模式均維持 expected failure；未修改核心演算法或既有結果。

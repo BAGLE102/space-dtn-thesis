@@ -6,6 +6,8 @@
 
 **現行研究基準是 2026-11-23 的連續時間／contact 傳輸時段預約模型。** 每次處理一個 bundle；接受後更新資源，再處理下一包。已有區間 Label 實作與指定設定下的測試；尚無一般連續時間最優或多包聯合最優保證。詳見[現行研究狀態索引](docs/current_research_state_v01.md)。
 
+**驗證警示（2026-12-03）：** 已保存同模型 `reached[c]` 漏解反例：兩種轉送模式的搜尋均回傳無解，但存在可行排程。處理並重驗之前，暫停以效能比較支持一般方法 claim。詳見[反例](docs/review/reached_prefix_counterexample_20261203.md)與[驗證盤點](docs/review/validation_claim_audit_20261203.md)。
+
 - **[交接手冊（ATA 100 格式，2026-11-24）：其他 AI 接手請先讀](docs/handover/HANDOVER_ATA100_20261124.md)**
 - [現行研究狀態與文件入口](docs/current_research_state_v01.md)
 - [現行 Problem Formulation](docs/problem_formulation_current_20261123.md)

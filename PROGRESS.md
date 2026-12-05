@@ -1,6 +1,10 @@
 # 研究進度
 
-更新日期：2026-12-03
+更新日期：2026-12-05
+
+## Repository 狀態索引同步（2026-12-05）
+
+- 重跑固定 `reached[c]` 反例及獨立 witness 測試：SF／CT 均 `search=None`、可行 witness 8 秒抵達；兩個搜尋測試仍為 expected failure。同步 `current_research_state_v01.md` 與 README 的警示；未修改演算法或研究模型。
 
 ## 現行模型驗證盤點與同模型反例（2026-12-03）
 
