@@ -1,0 +1,1954 @@
+{
+  "scope": "fixture-specific exact continuous intervals",
+  "cases": [
+    {
+      "input": {
+        "name": "base",
+        "bundle": {
+          "src": "S",
+          "dst": "D",
+          "g": "0",
+          "size": "1",
+          "buffer_limit": "1",
+          "deadline": "8"
+        },
+        "contacts": [
+          {
+            "id": "s_a",
+            "u": "S",
+            "v": "A",
+            "a": "0",
+            "b": "1",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_b",
+            "u": "A",
+            "v": "B",
+            "a": "1",
+            "b": "2",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "s_b",
+            "u": "S",
+            "v": "B",
+            "a": "3",
+            "b": "4",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "b_c",
+            "u": "B",
+            "v": "C",
+            "a": "2",
+            "b": "5",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "c_a",
+            "u": "C",
+            "v": "A",
+            "a": "6",
+            "b": "7",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_d",
+            "u": "A",
+            "v": "D",
+            "a": "7",
+            "b": "8",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          }
+        ],
+        "A_background_full": [
+          "2",
+          "6"
+        ]
+      },
+      "modes": {
+        "store_and_forward": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "4",
+                    "send_done": "5",
+                    "receive_done": "5"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "1",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "4",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": true
+        },
+        "cut_through": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "0",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "3",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": true
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "background_ends_5_5",
+        "bundle": {
+          "src": "S",
+          "dst": "D",
+          "g": "0",
+          "size": "1",
+          "buffer_limit": "1",
+          "deadline": "8"
+        },
+        "contacts": [
+          {
+            "id": "s_a",
+            "u": "S",
+            "v": "A",
+            "a": "0",
+            "b": "1",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_b",
+            "u": "A",
+            "v": "B",
+            "a": "1",
+            "b": "2",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "s_b",
+            "u": "S",
+            "v": "B",
+            "a": "3",
+            "b": "4",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "b_c",
+            "u": "B",
+            "v": "C",
+            "a": "2",
+            "b": "5",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "c_a",
+            "u": "C",
+            "v": "A",
+            "a": "6",
+            "b": "7",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_d",
+            "u": "A",
+            "v": "D",
+            "a": "7",
+            "b": "8",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          }
+        ],
+        "A_background_full": [
+          "2",
+          "11/2"
+        ]
+      },
+      "modes": {
+        "store_and_forward": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "4",
+                    "send_done": "5",
+                    "receive_done": "5"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "1",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "4",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": true
+        },
+        "cut_through": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "0",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "3",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": true
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "background_ends_6_5",
+        "bundle": {
+          "src": "S",
+          "dst": "D",
+          "g": "0",
+          "size": "1",
+          "buffer_limit": "1",
+          "deadline": "8"
+        },
+        "contacts": [
+          {
+            "id": "s_a",
+            "u": "S",
+            "v": "A",
+            "a": "0",
+            "b": "1",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_b",
+            "u": "A",
+            "v": "B",
+            "a": "1",
+            "b": "2",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "s_b",
+            "u": "S",
+            "v": "B",
+            "a": "3",
+            "b": "4",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "b_c",
+            "u": "B",
+            "v": "C",
+            "a": "2",
+            "b": "5",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "c_a",
+            "u": "C",
+            "v": "A",
+            "a": "6",
+            "b": "7",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_d",
+            "u": "A",
+            "v": "D",
+            "a": "7",
+            "b": "8",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          }
+        ],
+        "A_background_full": [
+          "2",
+          "13/2"
+        ]
+      },
+      "modes": {
+        "store_and_forward": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "3/2",
+                  "B": "1",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                }
+              }
+            ],
+            "earliest_arrival": null
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "4",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": false
+        },
+        "cut_through": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "3/2",
+                  "B": "0",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                }
+              }
+            ],
+            "earliest_arrival": null
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "3",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": false
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "early_prefix_blocked",
+        "bundle": {
+          "src": "S",
+          "dst": "D",
+          "g": "0",
+          "size": "1",
+          "buffer_limit": "1",
+          "deadline": "8"
+        },
+        "contacts": [
+          {
+            "id": "s_a",
+            "u": "S",
+            "v": "A",
+            "a": "0",
+            "b": "1",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_b",
+            "u": "A",
+            "v": "B",
+            "a": "1",
+            "b": "2",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "s_b",
+            "u": "S",
+            "v": "B",
+            "a": "3",
+            "b": "4",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "b_c",
+            "u": "B",
+            "v": "C",
+            "a": "2",
+            "b": "5",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "c_a",
+            "u": "C",
+            "v": "A",
+            "a": "6",
+            "b": "7",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_d",
+            "u": "A",
+            "v": "D",
+            "a": "7",
+            "b": "8",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          }
+        ],
+        "A_background_full": [
+          "0",
+          "6"
+        ]
+      },
+      "modes": {
+        "store_and_forward": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "4",
+                    "send_done": "5",
+                    "receive_done": "5"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "1",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": true,
+            "arrival": "8",
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "4",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "4",
+                    "4"
+                  ]
+                ]
+              }
+            ]
+          },
+          "feasibility_mismatch": false
+        },
+        "cut_through": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "0",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": true,
+            "arrival": "8",
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "3",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "3",
+                    "4"
+                  ]
+                ]
+              }
+            ]
+          },
+          "feasibility_mismatch": false
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "b_c_window_ends_4",
+        "bundle": {
+          "src": "S",
+          "dst": "D",
+          "g": "0",
+          "size": "1",
+          "buffer_limit": "1",
+          "deadline": "8"
+        },
+        "contacts": [
+          {
+            "id": "s_a",
+            "u": "S",
+            "v": "A",
+            "a": "0",
+            "b": "1",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_b",
+            "u": "A",
+            "v": "B",
+            "a": "1",
+            "b": "2",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "s_b",
+            "u": "S",
+            "v": "B",
+            "a": "3",
+            "b": "4",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "b_c",
+            "u": "B",
+            "v": "C",
+            "a": "2",
+            "b": "4",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "c_a",
+            "u": "C",
+            "v": "A",
+            "a": "6",
+            "b": "7",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_d",
+            "u": "A",
+            "v": "D",
+            "a": "7",
+            "b": "8",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          }
+        ],
+        "A_background_full": [
+          "2",
+          "6"
+        ]
+      },
+      "modes": {
+        "store_and_forward": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "contact/forwarding timing"
+              }
+            ],
+            "earliest_arrival": null
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "3"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "3"
+                  ]
+                ]
+              }
+            ]
+          },
+          "feasibility_mismatch": false
+        },
+        "cut_through": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": false,
+                "reason": "buffer",
+                "peak_at_lower_start": {
+                  "A": "2",
+                  "D": "1",
+                  "S": "1"
+                }
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "0",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": false,
+            "arrival": null,
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "3"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "3"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "3",
+                    "3"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "3"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": true
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "no_background",
+        "bundle": {
+          "src": "S",
+          "dst": "D",
+          "g": "0",
+          "size": "1",
+          "buffer_limit": "1",
+          "deadline": "8"
+        },
+        "contacts": [
+          {
+            "id": "s_a",
+            "u": "S",
+            "v": "A",
+            "a": "0",
+            "b": "1",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_b",
+            "u": "A",
+            "v": "B",
+            "a": "1",
+            "b": "2",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "s_b",
+            "u": "S",
+            "v": "B",
+            "a": "3",
+            "b": "4",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "b_c",
+            "u": "B",
+            "v": "C",
+            "a": "2",
+            "b": "5",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "c_a",
+            "u": "C",
+            "v": "A",
+            "a": "6",
+            "b": "7",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          },
+          {
+            "id": "a_d",
+            "u": "A",
+            "v": "D",
+            "a": "7",
+            "b": "8",
+            "rate": "1",
+            "delay": "0",
+            "reservations": []
+          }
+        ],
+        "A_background_full": null
+      },
+      "modes": {
+        "store_and_forward": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_a",
+                    "from": "S",
+                    "to": "A",
+                    "start": "0",
+                    "send_done": "1",
+                    "receive_done": "1"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "4",
+                    "send_done": "5",
+                    "receive_done": "5"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "1",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": true,
+            "arrival": "8",
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "4",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": false
+        },
+        "cut_through": {
+          "reference": {
+            "simple_path_count": 2,
+            "routes": [
+              {
+                "path": [
+                  "s_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_a",
+                    "from": "S",
+                    "to": "A",
+                    "start": "0",
+                    "send_done": "1",
+                    "receive_done": "1"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              },
+              {
+                "path": [
+                  "s_b",
+                  "b_c",
+                  "c_a",
+                  "a_d"
+                ],
+                "feasible": true,
+                "start_intervals": [
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "4"
+                  ],
+                  [
+                    "6",
+                    "6"
+                  ],
+                  [
+                    "7",
+                    "7"
+                  ]
+                ],
+                "witness": [
+                  {
+                    "contact": "s_b",
+                    "from": "S",
+                    "to": "B",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "b_c",
+                    "from": "B",
+                    "to": "C",
+                    "start": "3",
+                    "send_done": "4",
+                    "receive_done": "4"
+                  },
+                  {
+                    "contact": "c_a",
+                    "from": "C",
+                    "to": "A",
+                    "start": "6",
+                    "send_done": "7",
+                    "receive_done": "7"
+                  },
+                  {
+                    "contact": "a_d",
+                    "from": "A",
+                    "to": "D",
+                    "start": "7",
+                    "send_done": "8",
+                    "receive_done": "8"
+                  }
+                ],
+                "buffer_peaks": {
+                  "A": "1",
+                  "B": "0",
+                  "C": "1",
+                  "D": "1",
+                  "S": "1"
+                },
+                "arrival": "8"
+              }
+            ],
+            "earliest_arrival": "8"
+          },
+          "current": {
+            "found": true,
+            "arrival": "8",
+            "b_c_insert_trace": [
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_a",
+                  "a_b"
+                ],
+                "candidate": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "reached_before": [],
+                "inserted": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ]
+              },
+              {
+                "contact": "b_c",
+                "prefix": [
+                  "s_b"
+                ],
+                "candidate": [
+                  [
+                    "3",
+                    "4"
+                  ]
+                ],
+                "reached_before": [
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                "inserted": []
+              }
+            ]
+          },
+          "feasibility_mismatch": false
+        }
+      }
+    }
+  ]
+}

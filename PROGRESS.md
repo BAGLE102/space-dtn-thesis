@@ -2,6 +2,11 @@
 
 更新日期：2026-12-05
 
+## `reached[c]` 獨立小例驗證（2026-12-05）
+
+- 核對 `origin/main` 與本機 commit 一致；重現 SF／CT 漏解。新增不共用現行搜尋或 validator helper 的案例專用連續時間 reference，列舉兩條簡單路徑、精確起送區間與 Buffer 峰值，保存六組輸入／搜尋 trace／結果。
+- 基本案例兩模式皆有 8 秒可行排程但現行搜尋回傳 `None`；擾動確認 A 背景與 `B→C` contact 邊界。驗證報告見 `docs/review/reached_prefix_independent_validation_20261205.md`。未修改現行搜尋規則、未執行效能比較。
+
 ## Repository 狀態索引同步（2026-12-05）
 
 - 重跑固定 `reached[c]` 反例及獨立 witness 測試：SF／CT 均 `search=None`、可行 witness 8 秒抵達；兩個搜尋測試仍為 expected failure。同步 `current_research_state_v01.md` 與 README 的警示；未修改演算法或研究模型。
