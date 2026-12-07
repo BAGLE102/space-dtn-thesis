@@ -54,3 +54,8 @@
 **Required Test:** 由獨立對話實作或使用不共用搜尋 helper 的小型連續時間 reference，核對本例及其時段、背景占用擾動；另量測簡單路徑與 Label 數量。
 
 **Expected Evidence:** 明確的 schedule、每節點 Buffer 峰值、contact 預約與到達時間、程式 trace，以及任何不一致的最小案例。
+
+
+## 2026-12-07 後續
+
+使用者確認後已修正：同一連線上只被「已經過節點是新 Label 子集」的舊紀錄扣除。理由、驗證與效能影響見 [reached_visited_fix_20261207.md](reached_visited_fix_20261207.md)。本文件以上內容保留為原始紀錄。

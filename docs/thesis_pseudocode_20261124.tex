@@ -113,7 +113,7 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
 \label{alg:search}
 \begin{algorithmic}[1]
 \Function{Search}{\,}
-  \State $Q \gets$ 空的優先佇列；對所有 $c$，$R[c] \gets \emptyset$ \Comment{$R[c]$：連線 $c$ 已放入過的時間}
+  \State $Q \gets$ 空的優先佇列；對所有 $c$，$R[c] \gets \emptyset$ \Comment{$R[c]$：連線 $c$ 已放入過的 (已經過節點, 時間) 紀錄}
   \ForAll{$c \in \mathcal{C}$ 且 $u_c = \mathit{src}$}
     \State $I \gets \Call{Candidate}{c, g}$ \Comment{演算法 \ref{alg:candidate}}
     \State $I \gets \Call{SourceCheck}{c, I}$ \Comment{表 \ref{tab:buffer-cases}}
@@ -136,7 +136,9 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
 \EndFunction
 \Statex
 \Function{Insert}{$c, I, \mathit{pred}$}
-  \State $I \gets I \setminus R[c]$；\ $R[c] \gets R[c] \cup I$
+  \State $V \gets \{\mathit{src}\} \cup$ 沿 $\mathit{pred}$ 經過的節點 $\cup \{v_c\}$ \Comment{新 Label 已經過的節點}
+  \State $I \gets I \setminus \bigcup\{\,J : (V', J) \in R[c],\ V' \subseteq V\,\}$ \Comment{只被已經過節點較少的舊紀錄扣掉}
+  \State $R[c] \gets R[c] \cup \{(V, I)\}$
   \ForAll{$I$ 中的每個最大區間 $[\alpha,\beta]$} \Comment{$I$ 被切成幾段，就建立幾個 Label}
     \State 將 $(c,\alpha,\beta,\mathit{pred})$ 放入 $Q$，鍵值為 $\alpha + \tau_c + d_c$
   \EndFor

@@ -208,18 +208,22 @@ def path_nodes(P, L):
 def search(P):
     """Algorithm 2。回傳到目的地的 Label，找不到回傳 None。
 
-    路徑不重複經過同一節點。去重 reached 仍以連線為單位。
+    路徑不重複經過同一節點。去重 reached 以（連線，已經過的節點）為單位：
+    同一連線上，只有已經過節點是新 Label 子集的舊 Label，才能扣掉新 Label 的區間
+    （elementary SPPRC 的支配條件，Feillet et al. 2004）。
     """
     out = out_index(P.cs)
     Q, tick, reached = [], 0, {}
 
     def insert(c, parts, pred):
         nonlocal tick
-        done = reached.get(c.id, [])
+        seen = frozenset(path_nodes(P, pred) | {c.v})
+        book = reached.setdefault(c.id, {})
+        done = merge([iv for vis, ivs in book.items() if vis <= seen for iv in ivs])
         new = merge(minus(parts, done))
         if not new:
             return
-        reached[c.id] = merge(done + new)
+        book[seen] = merge(book.get(seen, []) + new)
         for a, b in new:
             tick += 1
             heapq.heappush(Q, (a + P.S / c.r + c.d, tick, Label(c, a, b, pred)))

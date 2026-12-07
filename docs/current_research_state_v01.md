@@ -27,8 +27,8 @@
 
 ## Validation status and open decisions
 
-- **已確認同模型漏解**：[固定反例](review/reached_prefix_counterexample_20261203.md)中，store-and-forward 與 cut-through 搜尋皆回傳 `None`，但有 8 秒抵達的可行排程；[獨立 witness 檢查與 claim 盤點](review/validation_claim_audit_20261203.md)已保存。`reached[c.id]` 跨 prefix 合併，與依 prefix 禁止重訪的規則不相容。這是現行實作的 feasibility false negative，不只是未證明最優。
-- 同模型漏解處理並重新驗證前，**暫停以後續效能比較支持一般方法 claim**。既有格點 oracle 比對與回放屬指定設定下的測試證據，不能推成搜尋完整性或連續時間全域最優保證；不得直接修改演算法，候選修正交由主研究對話決定。
+- **（2026-12-07 已修正，見 [reached_visited_fix_20261207.md](review/reached_visited_fix_20261207.md)）** 原紀錄：**已確認同模型漏解**：[固定反例](review/reached_prefix_counterexample_20261203.md)中，store-and-forward 與 cut-through 搜尋皆回傳 `None`，但有 8 秒抵達的可行排程；[獨立 witness 檢查與 claim 盤點](review/validation_claim_audit_20261203.md)已保存。`reached[c.id]` 跨 prefix 合併，與依 prefix 禁止重訪的規則不相容。這是現行實作的 feasibility false negative，不只是未證明最優。
+- 修正後：固定反例通過；驗證 3,000 案例 × 2 模式與 11/24 伺服器結果逐筆相同；效能 seed 1 的 16 組中 15 組到達時間相同，計算時間在 40 節點增加 3.6–8.2 倍。11/24 效能結果的計算時間屬修正前，需以修正後程式重跑。原紀錄：同模型漏解處理並重新驗證前，**暫停以後續效能比較支持一般方法 claim**。既有格點 oracle 比對與回放屬指定設定下的測試證據，不能推成搜尋完整性或連續時間全域最優保證；不得直接修改演算法，候選修正交由主研究對話決定。
 - 11/23 formulation 要求每刻 `O_n(t) + own_n(t) ≤ M`，現有程式在 `own=0` 時略過背景超量檢查；合法背景輸入與檢查範圍尚待決定。
 - 12/02 Buffer 說明中的開區段／切點端點規則尚待驗證。發現同模型反例時，依 AGENTS.md 停止後續效能比較並保存案例。
 - 論文以 cut-through 或 store-and-forward 為主模式、目的地 Buffer 與 hot spot 設定，仍待明確研究決定。不得從程式預設推定論文主模式。

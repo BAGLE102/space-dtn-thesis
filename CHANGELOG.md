@@ -1,5 +1,11 @@
 # 更新紀錄
 
+## 2026-12-07
+
+- 經使用者確認，修正 `reached` 去重漏解：`insert()` 改以（連線, 已經過節點）記錄，新 Label 只被已經過節點為其子集的舊紀錄扣除（elementary SPPRC 支配條件）。`dtn/ours.py` 與註解版 `src/algorithm/ours.py` 同步；`tests/test_reached_prefix_counterexample.py` 移除 expected failure。
+- 固定反例 6 組 × 2 模式與獨立 reference 一致；驗證 3,000 案例 × 2 模式與 `results_server_20261124` 逐筆相同。效能 seed 1：16 組中 15 組到達時間相同，40 節點計算時間增加 3.6–8.2 倍。詳見 `docs/review/reached_visited_fix_20261207.md`。
+- 虛擬碼（md 中英、tex）、交接手冊、現行研究狀態、README 警示同步更新。
+
 ## 2026-12-05
 
 - 新增 `reached[c]` 案例專用獨立 reference、六組精確區間驗證結果、搜尋 trace、回歸測試與審核報告；SF／CT 基本案例均確認 8 秒可行排程被漏掉。現行演算法與搜尋規則未修改。

@@ -312,7 +312,7 @@ def search(P):
 
     路徑不重複經過同一節點（2026-11-23 使用者決定）。原因：邊收邊轉時，
     同一包繞回同一節點，兩次停留可能在時間上重疊，檢查會少算自己的占用。
-    去重 reached 仍以連線為單位。
+    去重 reached 以（連線，已經過的節點）為單位，見 insert。
     """
     out = out_index(P.cs)
     Q, tick, reached = [], 0, {}        # tick：同分時維持放入順序
@@ -320,15 +320,22 @@ def search(P):
     def insert(c, parts, pred):
         """去重後把新的 Label 放進佇列。
 
-        reached[連線] 記錄這條連線已經放過的出發區間，只保留新的部分。
+        reached[連線][已經過的節點] 記錄這條連線、這組已經過節點放過的出發區間。
+        新 Label 只被「已經過節點是自己子集」的舊 Label 扣掉：
+        舊 Label 能走的後續路徑比較多（禁止的節點比較少），同一出發時間下
+        新 Label 能做到的，舊 Label 都做得到，所以扣掉不會漏解。
+        已經過節點不是子集時不能扣：舊 Label 可能因為經過某個節點，
+        後面反而走不下去（elementary SPPRC 的支配條件，Feillet et al. 2004）。
         因為佇列依最早到達取出，先放進去的那段不會比較晚。
         """
         nonlocal tick
-        done = reached.get(c.id, [])
+        seen = frozenset(path_nodes(P, pred) | {c.v})     # 新 Label 已經過的節點
+        book = reached.setdefault(c.id, {})
+        done = merge([iv for vis, ivs in book.items() if vis <= seen for iv in ivs])
         new = merge(minus(parts, done))
         if not new:
             return
-        reached[c.id] = merge(done + new)
+        book[seen] = merge(book.get(seen, []) + new)
         for a, b in new:
             tick += 1
             # 排序依據：以最早出發 a 計算的到達時間 = a + 傳輸時間 + 延遲

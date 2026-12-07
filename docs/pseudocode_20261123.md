@@ -41,7 +41,7 @@
 ```
 若 S > M：回傳 找不到
 Q ← 空的優先佇列（依到達時間排序）
-reached[c] ← 空集合（每條連線已放過的出發區間）
+reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區間）紀錄）
 
 對每條從 src 出去的連線 c：
     P ← 候選區間(c, head = g)                    // 演算法 3
@@ -64,9 +64,11 @@ reached[c] ← 空集合（每條連線已放過的出發區間）
 回傳 找不到
 
 放入(c, P, pred)：
-    新的 ← 合併(P − reached[c])                  // 只留這條連線還沒放過的部分
+    V ← {src} ∪ {pred 路徑上每一跳的終點} ∪ {c.v}   // 新 Label 已經過的節點
+    已放 ← 合併(reached[c] 中「已經過節點 ⊆ V」的紀錄的區間)
+    新的 ← 合併(P − 已放)                        // 只被已經過節點較少的舊紀錄扣掉
     若 新的 是空的：結束
-    reached[c] ← 合併(reached[c] ∪ 新的)
+    reached[c] ← reached[c] ∪ {(V, 新的)}
     對 新的 裡的每段 [lo, hi]：
         把 Label(c, lo, hi, pred) 放進 Q，排序值 = lo + τ(c) + c.d
 ```
@@ -194,7 +196,7 @@ reached[c] ← 空集合（每條連線已放過的出發區間）
 
 ## 已知限制
 
-1. reached 以連線為單位去重；加上「不重複經過節點」後，可能漏掉少數可行路徑。
+1. （2026-12-07 已修正）reached 原本只以連線去重，加上「不重複經過節點」會漏解；現改以（連線, 已經過節點）判斷，見放入()。
 2. 停留檢查在 own = 0 的時刻不檢查，只在背景占用本身超過 M 時有影響。
 3. 逐包規劃，不保證所有包一起看的最佳。
 
@@ -233,7 +235,7 @@ for each bundle (src, dst, g):
 ```
 if S > M: return NONE
 Q ← empty priority queue (ordered by arrival time)
-reached[c] ← ∅ for every contact c
+reached[c] ← ∅ for every contact c   // records of (visited nodes, departure intervals)
 
 for each contact c leaving src:
     P ← CandidateRange(c, head = g)               // Algorithm 3
@@ -256,9 +258,11 @@ while Q is not empty:
 return NONE
 
 Insert(c, P, pred):
-    new ← Merge(P − reached[c])                   // keep only departure times not yet inserted for c
+    V ← {src} ∪ {end node of every hop of pred} ∪ {c.v}   // nodes visited by the new label
+    done ← Merge(intervals of records in reached[c] whose visited set ⊆ V)
+    new ← Merge(P − done)                         // only labels with fewer visited nodes can cover it
     if new = ∅: return
-    reached[c] ← Merge(reached[c] ∪ new)
+    reached[c] ← reached[c] ∪ {(V, new)}
     for each interval [lo, hi] in new:
         push Label(c, lo, hi, pred) into Q with key lo + τ(c) + c.d
 ```
@@ -387,6 +391,6 @@ Validate(sch): starts at src, ends at dst, s0 ≥ g, consecutive hops connect, n
 
 ## Known limitations
 
-1. reached deduplicates per contact. With the no-revisit rule, a few feasible paths may be missed.
+1. (Fixed 2026-12-07) reached used to deduplicate per contact only, which missed feasible paths under the no-revisit rule; it now compares (contact, visited nodes), see Insert().
 2. StayCheck skips instants where own = 0; this matters only when background occupancy already exceeds M.
 3. Bundles are planned one at a time, so the result is not guaranteed to be optimal for all bundles together.

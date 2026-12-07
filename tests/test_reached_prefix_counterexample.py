@@ -58,11 +58,9 @@ class ReachedPrefixCounterexampleTest(unittest.TestCase):
             with self.subTest(cut_through=cut_through):
                 check_independent_witness(cut_through)
 
-    @unittest.expectedFailure
     def test_search_finds_witness_store_and_forward(self):
         self.assertIsNotNone(plan(problem(False)))
 
-    @unittest.expectedFailure
     def test_search_finds_witness_cut_through(self):
         self.assertIsNotNone(plan(problem(True)))
 
