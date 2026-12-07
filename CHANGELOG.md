@@ -1,5 +1,11 @@
 # 更新紀錄
 
+## 2026-12-07（晚，背景合法）
+
+- 使用者決定：以「背景合法」（規劃前每一刻 O_n ≤ M）為前提。問題定義第 5 節加入前提與歸納證明：只寫入驗證通過的排程時背景保持合法，所以只檢查 own > 0 的時刻是精確的。
+- `topology.small_case(seed, legal=True)`：超過 M 的背景等比例縮到最高點為 M，亂數順序不變。`run_validation.py` 預設合法背景，`--overfull-background` 重現 11 月設定，每列加 `legal_background`。
+- 新增 `tests/test_legal_background.py`；驗證 3,000 案例 × 2 模式結果存於 `results_20261207_legal/`：較晚 0、漏解 0、回放失敗 0，案例 2663 不再出現。
+
 ## 2026-12-07（晚，續）
 
 - 使用者決定：送到任一 hot spot 即算送達（同黃文龍學長模型）。`Problem.dst` 可為節點集合（`model.is_dst`）；搜尋、目的地篩選、`validate`、`commit`、格點 oracle、SR-CGR 對照組都改以實際到達的節點處理。路徑碰到第一個目的地即結束，`validate` 拒絕以目的地當中繼的路徑。

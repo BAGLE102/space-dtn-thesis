@@ -41,8 +41,13 @@ def _trap(rng):
                  [Fr(0), size, size, Fr(0)], [Fr(0), size, size, Fr(0)])
 
 
-def small_case(seed):
-    """實驗 A 用的小案例：時間落在 1/4 秒格點，含背景占用與多包提交。"""
+def small_case(seed, legal=False):
+    """實驗 A 用的小案例：時間落在 1/4 秒格點，含背景占用與多包提交。
+
+    legal=True：背景占用若超過 M，整條曲線等比例縮到最高點恰為 M（背景合法，2026-12-07）。
+    亂數抽取順序不變，所以連線、需求、背景形狀都和 legal=False 相同，只差高度。
+    legal=False 保留 11 月的人工背景（可能超過 M），用來重現舊結果。
+    """
     rng = random.Random("small-%s" % seed)
     nodes = rng.randint(4, 6)
     cs = []
@@ -69,4 +74,10 @@ def small_case(seed):
         v = v + 1 if v >= u else v
         bundles.append((u, v, Fr(rng.randint(0, 8))))
     bundles.sort(key=lambda x: x[2])
+    if legal:
+        for n, cv in O.items():
+            peak = cv.global_peak()[0]
+            if peak > M:
+                k = M / peak
+                O[n] = Curve(cv.ts, [x * k for x in cv.ls], [x * k for x in cv.rs])
     return Problem(cs, None, None, Fr(0), S, M, O, Fr(30)), bundles

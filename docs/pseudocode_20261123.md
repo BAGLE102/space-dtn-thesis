@@ -218,7 +218,7 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 ## 已知限制
 
 1. （2026-12-07 已修正）reached 原本只以連線去重，加上「不重複經過節點」會漏解；現改以（連線, 已經過節點）判斷，見放入()。
-2. 停留檢查在 own = 0 的時刻不檢查，只在背景占用本身超過 M 時有影響。背景由空開始、逐包驗證後寫入時不會超過 M（見 current_research_state）。
+2. 停留檢查在 own = 0 的時刻不檢查。問題定義以「背景合法」為前提（每一刻 O ≤ M），且逐包驗證後寫入會保持合法，所以這樣檢查是精確的（見問題定義第 5 節）。
 3. 逐包規劃，不保證所有包一起看的最佳。
 
 ---
@@ -435,5 +435,5 @@ Validate(sch): starts at src, ends in dst, no intermediate node in dst, s0 ≥ g
 ## Known limitations
 
 1. (Fixed 2026-12-07) reached used to deduplicate per contact only, which missed feasible paths under the no-revisit rule; it now compares (contact, visited nodes), see Insert().
-2. StayCheck skips instants where own = 0; this matters only when background occupancy already exceeds M. A background that starts empty and only receives validated commits never exceeds M (see current_research_state).
+2. StayCheck skips instants where own = 0. The problem definition assumes a legal background (O ≤ M at every instant), which validated commits preserve, so this check is exact (see Section 5 of the problem definition).
 3. Bundles are planned one at a time, so the result is not guaranteed to be optimal for all bundles together.

@@ -25,7 +25,7 @@ def complete_case(rows, known_later):
     """只有每包各出現一次、且結果合格的案例，才可在續跑時略過。"""
     if not rows:
         return False
-    expected = len(topology.small_case(rows[0]["case"])[1])
+    expected = len(topology.small_case(rows[0]["case"])[1])   # 需求與 legal 無關
     ids = [r.get("bundle") for r in rows]
     if len(rows) != expected or set(ids) != set(range(expected)):
         return False
@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--out", default="results/validation.jsonl")
     ap.add_argument("--cases", type=int)
     ap.add_argument("--cut-through", action="store_true", help="中繼可邊收邊送（P.ct=True）")
+    ap.add_argument("--overfull-background", action="store_true",
+                    help="使用 11 月的人工背景（可能超過 M）；預設背景合法（2026-12-07）")
     ap.add_argument("--known-later", type=int, nargs="*", default=[],
                     help="已知且已解釋的 later 案例（例如違反背景假設的案例），不視為失敗")
     args = ap.parse_args()
@@ -61,7 +63,7 @@ def main():
         for seed in range(cfg["first_seed"], cfg["first_seed"] + cases):
             if seed in done:
                 continue
-            P, bundles = topology.small_case(seed)
+            P, bundles = topology.small_case(seed, legal=not args.overfull_background)
             P = P._replace(ct=args.cut_through)
             lines = []
             for idx, (u, v, g) in enumerate(bundles):
@@ -85,7 +87,7 @@ def main():
                     "case": seed, "bundle": idx, "n_bundles": len(bundles), "src": u, "dst": v, "g": float(g),
                     "ours": float(a) if a is not None else None,
                     "oracle": float(o) if o is not None else None,
-                    "result": kind, "replay_ok": ok,
+                    "result": kind, "replay_ok": ok, "legal_background": not args.overfull_background,
                     "ours_sec": round(t1 - t0, 6), "oracle_sec": round(t2 - t1, 6)}) + "\n")
                 if sch and ok:
                     P = V.commit(P, sch)
