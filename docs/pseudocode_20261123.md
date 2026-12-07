@@ -154,16 +154,17 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
     pts ← 排序後的 {lo, hi} ∪ {落在 (lo, hi) 內的切點}
     結果 ← {[p, p] : p ∈ pts 且 規則(p) 成立}     // 切點用原規則直接判斷
     對每一段 (p, q)：                            // 相鄰兩個切點之間
-        e ← p + (q − p)/3，g ← p + 2(q − p)/3，m ← (p + q)/2
+        m ← 段內任一點（程式用 (p + q)/2）            // 只用來決定哪些舊變化點落在停留期間
         L ← p，H ← q
         對每個檢查點 i：                          // 段內每個水位都是 s 的一次式
-            k ← (水位_i(g) − 水位_i(e)) / (g − e)
-            若 k = 0：若 水位_i(e) > M，整段不可行
-            若 k > 0：H ← min(H, e + (M − 水位_i(e)) / k)       // 上界
-            若 k < 0：L ← max(L, e + (M − 水位_i(e)) / k)       // 下界
+            a ← 水位_i(p⁺)，b ← 水位_i(q⁻)           // 兩端點靠段內一側的極限
+            k ← (b − a) / (q − p)
+            若 k = 0：若 a > M，整段不可行
+            若 k > 0：H ← min(H, p + (M − a) / k)       // 上界
+            若 k < 0：L ← max(L, p + (M − a) / k)       // 下界
         若 整段沒有被排除 且 L ≤ H：結果 加入 [L, H]
     回傳 合併(結果)
-（m 用來決定這一段中，哪些舊變化點落在停留期間）
+（切點包含停留期間兩端碰到舊變化點的時間，所以段內任一點看到的舊變化點集合都相同，m 取哪一點結果都一樣。）
 ```
 
 ## 演算法 6：回推
@@ -370,16 +371,17 @@ SolveRegion(lo, hi, cutPoints, Rule, Level):
     pts ← sorted({lo, hi} ∪ {cut points strictly inside (lo, hi)})
     result ← {[p, p] : p ∈ pts and Rule(p)}       // cut points use the exact rule
     for each segment (p, q) between consecutive points:
-        e ← p + (q − p)/3, g ← p + 2(q − p)/3, m ← (p + q)/2
+        m ← any point inside the segment (the code uses (p + q)/2)   // only picks the old breakpoints inside the stay
         L ← p, H ← q
         for each check point i:                   // every level is linear in s inside a segment
-            k ← (Level_i(g) − Level_i(e)) / (g − e)
-            if k = 0: segment infeasible if Level_i(e) > M
-            if k > 0: H ← min(H, e + (M − Level_i(e)) / k)   // upper bound
-            if k < 0: L ← max(L, e + (M − Level_i(e)) / k)   // lower bound
+            a ← Level_i(p⁺), b ← Level_i(q⁻)       // one-sided limits from inside the segment
+            k ← (b − a) / (q − p)
+            if k = 0: segment infeasible if a > M
+            if k > 0: H ← min(H, p + (M − a) / k)   // upper bound
+            if k < 0: L ← max(L, p + (M − a) / k)   // lower bound
         if the segment is not excluded and L ≤ H: add [L, H] to result
     return Merge(result)
-(m decides which old breakpoints fall inside the stay for this segment)
+(The cut points include every s where an end of the stay meets an old breakpoint, so every interior point sees the same set of old breakpoints; the choice of m does not change the result.)
 ```
 
 ## Algorithm 6: Backtrack

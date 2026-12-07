@@ -153,6 +153,8 @@ def solve_region(P, lo, hi, bps, feas, vals):
     pts = sorted({lo, hi} | {b for b in bps if lo < b < hi})
     res = [(p, p) for p in pts if feas(p)]                 # 步驟 2
     for p, q in zip(pts, pts[1:]):                          # 每一段 (p, q)
+        # m 只用來決定「哪些舊變化點落在停留期間」。切點已含停留期間兩端碰到變化點的時間，
+        # 段內任一點看到的集合都相同，取中點只是方便，換成段內其他點結果不變。
         m = (p + q) / 2
         L, H, ok = p, q, True
         for va, vb in zip(vals(p, m, 1), vals(q, m, -1)):          # 每個檢查點
