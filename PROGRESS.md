@@ -6,7 +6,8 @@
 
 - 決定：主模式 cut-through；hot spot Buffer 無上限（`Problem.free`，Ring Road 預設）。
 - `plan` 改 θ 逐步加大，結果不變，效能 seed 1 總時間 966 → 416 秒。
-- 待做：Ring Road（hot spot 無上限、cut-through）需在有原始 contact plan 的機器重跑；own=0 背景處理待決定；是否改「送到任一 hot spot 即算送達」待決定。
+- 決定：送到任一 hot spot 即算送達（`Problem.dst` 可為集合），Ring Road 預設。
+- 待做：Ring Road（cut-through、hot spot 無上限、任一 hot spot）需在有原始 contact plan 的機器重跑；own=0 背景處理待決定。
 
 ## `reached` 去重修正（2026-12-07）
 

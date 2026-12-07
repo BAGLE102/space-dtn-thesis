@@ -7,7 +7,7 @@
 """
 import math
 from fractions import Fraction as Fr
-from .model import out_index
+from .model import is_dst, out_index
 from .validate import destination_ok, hop_ok, relay_ok, source_ok
 
 
@@ -29,7 +29,7 @@ def earliest(P, grid=Fr(1, 16)):
 
     def finish(c, s):
         nonlocal best
-        if c.v == P.dst and destination_ok(P, c, s):
+        if is_dst(P, c.v) and destination_ok(P, c, s):
             A = s + P.S / c.r + c.d
             best = A if best is None else min(best, A)
 
@@ -45,7 +45,7 @@ def earliest(P, grid=Fr(1, 16)):
                 finish(c, s)
     while stack:
         c, s, vis = stack.pop()
-        if c.v == P.dst:
+        if is_dst(P, c.v):
             continue
         for c2 in out.get(c.v, []):
             if c2.v in vis:

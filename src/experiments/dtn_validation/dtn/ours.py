@@ -5,7 +5,7 @@ P.ct=False：store-and-forward（收完才送）；P.ct=True：cut-through（邊
 import heapq
 from collections import namedtuple
 from fractions import Fraction as Fr
-from .model import Curve, lag, out_index, ramp
+from .model import Curve, is_dst, lag, out_index, ramp
 from .validate import destination_ok, relay_ok, source_ok
 
 Label = namedtuple("Label", "c lo hi pred")
@@ -127,9 +127,9 @@ def source_filter(P, c, parts):
 
 def destination_filter(P, c, parts):
     """DestinationFilter：目的地只收不送，整包收完時交付。"""
-    if P.dst in P.free:
+    if c.v in P.free:
         return parts
-    O = P.O.get(P.dst, Curve())
+    O = P.O.get(c.v, Curve())
     if not O.ts:
         return parts if P.S <= P.M else []
     d = P.S / c.r
@@ -242,12 +242,12 @@ def search(P, theta=None):
         return None
     for c in out.get(P.src, []):
         parts = source_filter(P, c, candidate_range(P, c, P.g))
-        if c.v == P.dst:
+        if is_dst(P, c.v):
             parts = destination_filter(P, c, parts)
         insert(c, parts, None)
     while Q:
         _, _, L1 = heapq.heappop(Q)
-        if L1.c.v == P.dst:
+        if is_dst(P, L1.c.v):
             return L1
         visited = track(path_nodes(P, L1))
         for c2 in out.get(L1.c.v, []):
@@ -258,7 +258,7 @@ def search(P, theta=None):
             if not parts:
                 continue
             parts = buffer_filter(P, parts, L1, c2)
-            if c2.v == P.dst:
+            if is_dst(P, c2.v):
                 parts = destination_filter(P, c2, parts)
             insert(c2, parts, L1)
     return None

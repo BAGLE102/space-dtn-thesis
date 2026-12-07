@@ -12,6 +12,12 @@ Contact = namedtuple("Contact", "id u v a b r d F")
 # ct: True 為 cut-through（邊收邊送）；False（預設）為 store-and-forward（收完才送）
 # free: Buffer 無上限的節點（例如黃文龍學長拓樸的 hot spot）；預設沒有
 Problem = namedtuple("Problem", "cs src dst g S M O T ct free", defaults=(False, frozenset()))
+# dst 可以是單一節點，或節點集合（frozenset）：到達集合中任一節點即算送達（黃文龍學長的 hot spot 設定）
+
+
+def is_dst(P, v):
+    """v 是否為這包的目的地。"""
+    return v in P.dst if isinstance(P.dst, frozenset) else v == P.dst
 
 
 def lag(P, c1, c2):

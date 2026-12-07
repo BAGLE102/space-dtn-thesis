@@ -23,7 +23,7 @@
 $\mathcal{C}$ & 所有連線的集合 \\
 $c=(u_c, v_c, a_c, b_c, r_c, d_c)$ & 連線：由節點 $u_c$ 到 $v_c$，開放於 $[a_c,b_c]$，速率 $r_c$（MB/s），傳播延遲 $d_c$（秒） \\
 $F_c$ & 連線 $c$ 已被先前 bundle 預約的傳輸時段 $(x,y)$ 之集合 \\
-$\mathit{src},\ \mathit{dst}$ & 目前 bundle 的來源節點、目的地節點 \\
+$\mathit{src},\ \mathit{Dst}$ & 目前 bundle 的來源節點、目的地節點集合（到達任一即送達；hot spot） \\
 $g,\ S,\ T$ & 目前 bundle 的產生時間（秒）、大小（MB）、期限（秒） \\
 $\tau_c = S / r_c$ & bundle 在連線 $c$ 上的傳輸時間（秒） \\
 $M$ & 每個節點的 Buffer 上限（MB） \\
@@ -59,7 +59,7 @@ $h,\ A,\ f$ & 中繼節點開始收到、收完、送完的時刻：$h=s_1+d_{c_
 $L=(c, \mathit{lo}, \mathit{hi}, \mathit{pred})$ & Label：經連線 $c$，可於 $[\mathit{lo},\mathit{hi}]$ 內任一時刻開始傳送，前一個 Label 為 $\mathit{pred}$ \\
 $Q$ & 優先佇列；Label 的鍵值為 $\mathit{lo}+\tau_c+d_c$（以最早時間開始時的到達時間） \\
 $L_1$ & 目前從 $Q$ 取出的 Label；$c_1 = L_1.c$ \\
-$L^\ast$ & 第一個終點為 $\mathit{dst}$ 的 Label \\
+$L^\ast$ & 第一個終點屬於 $\mathit{Dst}$ 的 Label \\
 $R[c]$ & 連線 $c$ 已放入過 $Q$ 的（已經過節點, 開始時間）紀錄 \\
 $\Theta$ & 搜尋時禁止重複經過的節點集合（演算法 \ref{alg:plan} 逐步加大） \\
 $N$ & $L_1$ 這條路徑已經過、且屬於 $\Theta$ 的節點 \\
@@ -97,7 +97,7 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
 \caption{單一 bundle 的路由與排程}
 \label{alg:plan}
 \begin{algorithmic}[1]
-\Require 連線集合 $\mathcal{C}$（含各 $F_c$）、各節點 $O_n$、$M$、bundle $(\mathit{src},\mathit{dst},g,S,T)$
+\Require 連線集合 $\mathcal{C}$（含各 $F_c$）、各節點 $O_n$、$M$、bundle $(\mathit{src},\mathit{Dst},g,S,T)$
 \Ensure 排程 $\sigma=[(c_1,s_1),\dots,(c_k,s_k)]$，或 \Fail
 \If{$S > M$ 且 $\mathit{src} \notin \mathcal{F}$} \State \Return \Fail \EndIf
 \State $\Theta \gets \emptyset$ \Comment{decremental state space relaxation（Righini \& Salani 2008）}
@@ -125,18 +125,18 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
   \ForAll{$c \in \mathcal{C}$ 且 $u_c = \mathit{src}$}
     \State $I \gets \Call{Candidate}{c, g}$ \Comment{演算法 \ref{alg:candidate}}
     \State $I \gets \Call{SourceCheck}{c, I}$ \Comment{表 \ref{tab:buffer-cases}}
-    \If{$v_c = \mathit{dst}$} \State $I \gets \Call{DestinationCheck}{c, I}$ \EndIf
+    \If{$v_c \in \mathit{Dst}$} \State $I \gets \Call{DestinationCheck}{c, I}$ \EndIf
     \State \Call{Insert}{$c, I, \Nil$}
   \EndFor
   \While{$Q \ne \emptyset$}
     \State $L_1 \gets$ 取出 $Q$ 中鍵值最小者；$c_1 \gets L_1.c$
-    \If{$v_{c_1} = \mathit{dst}$} \State \Return $L_1$ \EndIf
+    \If{$v_{c_1} \in \mathit{Dst}$} \State \Return $L_1$ \EndIf
     \State $N \gets$ 沿 $\mathit{pred}$ 回溯 $L_1$ 所經過的節點 $\cap\ \Theta$
     \ForAll{$c_2 \in \mathcal{C}$ 且 $u_{c_2} = v_{c_1}$ 且 $v_{c_2} \notin N$}
       \State $t_0 \gets L_1.\mathit{lo} + d_{c_1} + \Delta(c_1, c_2)$ \Comment{$c_2$ 最早可開始傳送}
       \State $I \gets \Call{Candidate}{c_2, t_0}$
       \State $I \gets \Call{RelayCheck}{I, L_1, c_2}$ \Comment{演算法 \ref{alg:relay}}
-      \If{$v_{c_2} = \mathit{dst}$} \State $I \gets \Call{DestinationCheck}{c_2, I}$ \EndIf
+      \If{$v_{c_2} \in \mathit{Dst}$} \State $I \gets \Call{DestinationCheck}{c_2, I}$ \EndIf
       \State \Call{Insert}{$c_2, I, L_1$}
     \EndFor
   \EndWhile

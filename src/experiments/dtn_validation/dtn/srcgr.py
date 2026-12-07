@@ -6,7 +6,7 @@ k=1 為 sr1；k=10 為 sr10（Yen k 條，依序取第一條通過回放者）�
 這不是完整 CGR：沒有實際運作時的逐跳重算。
 """
 import heapq
-from .model import lag, out_index
+from .model import is_dst, lag, out_index
 from .validate import validate
 
 
@@ -39,7 +39,7 @@ def dijkstra(P, out, start, t0, ban_c, ban_n, prev=None):
             continue
         node = (c, s, prev)
         best.add(c.id)
-        if c.v == P.dst:
+        if is_dst(P, c.v):
             route, n = [], node
             while n:
                 route.insert(0, (n[0], n[1]))

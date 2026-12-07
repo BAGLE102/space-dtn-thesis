@@ -22,6 +22,7 @@
 | lag(c1, c2) | 收完才轉：τ(c1)；邊收邊轉：max(0, τ(c1) − τ(c2)) |
 | ramp(t, x, y) | x 到 y 由 0 直線升到 S，t 時刻的值 |
 | Label L = (c, lo, hi, pred) | 走連線 c，可在 [lo, hi] 任一時間出發，前一跳 pred |
+| dst | 目的地節點集合；到達其中任一節點即算送達（hot spot，2026-12-07）。單一目的地時只有一個元素 |
 | free | Buffer 無上限的節點（hot spot）；這些節點的來源、中繼、目的地篩選直接保留整段 |
 | θ | 搜尋時禁止重複經過的節點集合 |
 
@@ -64,12 +65,12 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 對每條從 src 出去的連線 c：
     P ← 候選區間(c, head = g)                    // 演算法 3
     P ← 來源篩選(c, P)                           // 演算法 4a
-    若 c.v = dst：P ← 目的地篩選(c, P)            // 演算法 4c
+    若 c.v ∈ dst：P ← 目的地篩選(c, P)            // 演算法 4c
     放入(c, P, pred = 無)
 
 當 Q 不是空的：
     L1 ← 取出 Q 中到達時間最早的 Label
-    若 L1.c.v = dst：回傳 回推(L1)               // 演算法 6
+    若 L1.c.v ∈ dst：回傳 回推(L1)               // 演算法 6
     已經過 ← ({src} ∪ {L1 路徑上每一跳的終點}) ∩ θ
     對每條從 L1.c.v 出去的連線 c2：
         若 c2.v ∈ 已經過：跳過                   // 不重複經過 θ 裡的節點
@@ -77,7 +78,7 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
         P ← 候選區間(c2, head)
         若 P 是空的：跳過
         P ← 中繼篩選(L1, c2, P)                  // 演算法 4b
-        若 c2.v = dst：P ← 目的地篩選(c2, P)
+        若 c2.v ∈ dst：P ← 目的地篩選(c2, P)
         放入(c2, P, pred = L1)
 回傳 找不到
 
@@ -210,7 +211,7 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
     停留檢查(O[c1.v], h, f, ramp(t, h, A) − ramp(t, s2, f), 0)
 目的地規則(c, s)：h = s + c.d，A = h + τ(c)，停留檢查(O[dst], h, A, ramp(t, h, A), S)
 連線規則(c, s)：s ≥ c.a，s + τ(c) ≤ c.b，s + τ(c) + c.d ≤ T，且不和 c.F 任一 (x, y) 重疊（s < y 且 x < s + τ(c)）
-驗證(sch)：從 src 出發、到 dst 結束、s0 ≥ g、相鄰兩跳接得起來、不重複經過節點，
+驗證(sch)：從 src 出發、終點 ∈ dst、中間節點都不屬於 dst、s0 ≥ g、相鄰兩跳接得起來、不重複經過節點，
            每跳連線規則、來源規則、目的地規則、每個中繼規則都成立
 ```
 
@@ -236,6 +237,7 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 | lag(c1, c2) | Store-and-forward: τ(c1); cut-through: max(0, τ(c1) − τ(c2)) |
 | ramp(t, x, y) | Linear rise from 0 at x to S at y, evaluated at t |
 | Label L = (c, lo, hi, pred) | Use contact c, depart at any time in [lo, hi], previous hop pred |
+| dst | Set of destination nodes; reaching any of them counts as delivery (hot spots, 2026-12-07). A single destination is a one-element set |
 | free | Nodes with unlimited buffer (hot spots); their source, relay and destination filters keep P unchanged |
 | θ | Nodes that the search forbids visiting twice |
 
@@ -279,12 +281,12 @@ reached[c] ← ∅ for every contact c   // records of (visited nodes, departure
 for each contact c leaving src:
     P ← CandidateRange(c, head = g)               // Algorithm 3
     P ← SourceFilter(c, P)                        // Algorithm 4a
-    if c.v = dst: P ← DestinationFilter(c, P)     // Algorithm 4c
+    if c.v ∈ dst: P ← DestinationFilter(c, P)     // Algorithm 4c
     Insert(c, P, pred = NONE)
 
 while Q is not empty:
     L1 ← pop the label with the earliest arrival
-    if L1.c.v = dst: return Backtrack(L1)         // Algorithm 6
+    if L1.c.v ∈ dst: return Backtrack(L1)         // Algorithm 6
     visited ← ({src} ∪ {end node of every hop on L1's path}) ∩ θ
     for each contact c2 leaving L1.c.v:
         if c2.v ∈ visited: continue               // no node of θ is visited twice
@@ -292,7 +294,7 @@ while Q is not empty:
         P ← CandidateRange(c2, head)
         if P = ∅: continue
         P ← RelayFilter(L1, c2, P)                // Algorithm 4b
-        if c2.v = dst: P ← DestinationFilter(c2, P)
+        if c2.v ∈ dst: P ← DestinationFilter(c2, P)
         Insert(c2, P, pred = L1)
 return NONE
 
@@ -426,7 +428,7 @@ RelayRule(c1, s1, c2, s2):
     StayCheck(O[c1.v], h, f, ramp(t, h, A) − ramp(t, s2, f), 0)
 DestinationRule(c, s): h = s + c.d, A = h + τ(c); StayCheck(O[dst], h, A, ramp(t, h, A), S)
 HopRule(c, s): s ≥ c.a, s + τ(c) ≤ c.b, s + τ(c) + c.d ≤ T, and no overlap with any (x, y) in c.F (s < y and x < s + τ(c))
-Validate(sch): starts at src, ends at dst, s0 ≥ g, consecutive hops connect, no node visited twice,
+Validate(sch): starts at src, ends in dst, no intermediate node in dst, s0 ≥ g, consecutive hops connect, no node visited twice,
                and HopRule, SourceRule, DestinationRule, and every RelayRule hold
 ```
 

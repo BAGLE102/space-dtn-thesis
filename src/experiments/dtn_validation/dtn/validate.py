@@ -5,7 +5,7 @@ P.ct 為 True 時中繼可 cut-through：s2 ≥ max(h, A − S/r2)；否則收�
 占用檢查取停留期間的上確界。資料在整包收完的瞬間 A 交付並離開目的地。
 """
 from fractions import Fraction as Fr
-from .model import Curve, ramp
+from .model import Curve, is_dst, ramp
 
 
 def stay_ok(O, M, start, end, own, own_end, pts=()):
@@ -49,13 +49,13 @@ def relay_ok(P, c1, s1, c2, s2):
 
 
 def destination_ok(P, c, s):
-    if P.dst in P.free:
+    if c.v in P.free:
         return True
     d = P.S / c.r
     h = s + c.d
     A = h + d
     own = lambda t: ramp(t, h, A, P.S)
-    return stay_ok(P.O.get(P.dst, Curve()), P.M, h, A, own, P.S)
+    return stay_ok(P.O.get(c.v, Curve()), P.M, h, A, own, P.S)
 
 
 def hop_ok(P, c, s):
@@ -67,13 +67,15 @@ def hop_ok(P, c, s):
 
 def validate(P, sch):
     """獨立檢查整條排程。"""
-    if not sch or sch[0][0].u != P.src or sch[-1][0].v != P.dst or sch[0][1] < P.g:
+    if not sch or sch[0][0].u != P.src or not is_dst(P, sch[-1][0].v) or sch[0][1] < P.g:
         return False
     for (a, _), (b, _) in zip(sch, sch[1:]):
         if a.v != b.u:
             return False
     nodes = [P.src] + [c.v for c, _ in sch]
     if len(set(nodes)) != len(nodes):            # 不重複經過同一節點
+        return False
+    if any(is_dst(P, n) for n in nodes[1:-1]):   # 到達任一目的地即結束，目的地不當中繼
         return False
     if not all(hop_ok(P, c, s) for c, s in sch):
         return False
@@ -114,5 +116,5 @@ def commit(P, sch):
     c, s = sch[-1]
     h = s + c.d
     A = h + S / c.r
-    put(P.dst, Curve([h, A], [Fr(0), S], [Fr(0), Fr(0)]))
+    put(c.v, Curve([h, A], [Fr(0), S], [Fr(0), Fr(0)]))
     return P._replace(cs=[c._replace(F=tuple(F[c.id])) for c in P.cs], O=O)

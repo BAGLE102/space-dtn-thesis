@@ -3,13 +3,16 @@
 1. plan（theta 逐步加大）與 search(P)（一開始就記全部節點）的最早到達相同。
 2. 註解版 src/algorithm 與實驗版 dtn 的結果相同。
 3. 目的地在 free 裡時，目的地的 Buffer 不再限制；格點 oracle 用同一組 validate 規則對照。
+4. 目的地為節點集合時，到達任一節點即算送達（hot spot）：不晚於各別指定目的地的最早者，
+   且不晚於格點 oracle。路徑碰到第一個目的地就結束，目的地不當中繼；
+   目的地 Buffer 無上限時（hot spot 的實際設定），不晚於各別指定目的地的最早者。
 """
 import unittest
 from fractions import Fraction as Fr
 
 from src.algorithm import ours as annotated
 from src.experiments.dtn_validation.dtn import oracle, ours, topology, validate as V
-from src.experiments.dtn_validation.dtn.model import Contact, Curve, Problem, arrival
+from src.experiments.dtn_validation.dtn.model import Contact, Curve, Problem, arrival, is_dst
 
 
 def cases(n, ct):
@@ -74,6 +77,38 @@ class FreeNodeTest(unittest.TestCase):
                         continue
                     self.assertTrue(V.validate(P, sch))
                     self.assertTrue(o is None or arrival(P, sch) <= o)
+
+
+class AnycastTest(unittest.TestCase):
+    def test_any_target(self):
+        for ct in (False, True):
+            for free in (False, True):
+                for seed, P in cases(300, ct):
+                    others = sorted({c.v for c in P.cs} - {P.src, P.dst})
+                    if not others:
+                        continue
+                    targets = frozenset({P.dst, others[seed % len(others)]})
+                    Q = P._replace(dst=targets, free=targets if free else frozenset())
+                    with self.subTest(seed=seed, ct=ct, free=free):
+                        sch = ours.plan(Q)
+                        o = oracle.earliest(Q)
+                        singles = []
+                        for t in targets:
+                            one = ours.plan(Q._replace(dst=t))
+                            if one:
+                                singles.append(arrival(Q, one))
+                        if sch is None:
+                            self.assertIsNone(o)
+                            self.assertEqual(singles, [])
+                            continue
+                        self.assertTrue(V.validate(Q, sch))
+                        self.assertIn(sch[-1][0].v, targets)
+                        a = arrival(Q, sch)
+                        self.assertTrue(o is None or a <= o)
+                        self.assertTrue(all(not is_dst(Q, c.u) for c, _ in sch))
+                        if free:
+                            self.assertTrue(singles and a <= min(singles))
+                        self.assertEqual(sch, annotated.plan(Q))
 
 
 if __name__ == "__main__":

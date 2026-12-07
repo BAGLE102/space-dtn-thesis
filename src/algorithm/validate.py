@@ -14,7 +14,7 @@
 本檔案與 src/experiments/dtn_validation/dtn/validate.py 的邏輯完全相同，只加了註解。
 """
 from fractions import Fraction as Fr
-from .model import Curve, ramp
+from .model import Curve, is_dst, ramp
 
 
 # ---------------------------------------------------------------------------
@@ -93,14 +93,14 @@ def relay_ok(P, c1, s1, c2, s2):
 
 def destination_ok(P, c, s):
     """目的地：只收不送，收的期間占空間，在 A（整包收完）那一刻交付、歸零。"""
-    if P.dst in P.free:                           # Buffer 無上限（例如 hot spot）
+    if c.v in P.free:                             # Buffer 無上限（例如 hot spot）
         return True
     d = P.S / c.r
     h = s + c.d                                   # 開始收
     A = h + d                                     # 收完
     own = lambda t: ramp(t, h, A, P.S)
     # own_end = S：終點 A 的左極限是整包（交付前一瞬間還在）
-    return stay_ok(P.O.get(P.dst, Curve()), P.M, h, A, own, P.S)
+    return stay_ok(P.O.get(c.v, Curve()), P.M, h, A, own, P.S)   # c.v：實際到達的目的地
 
 
 # ---------------------------------------------------------------------------
@@ -134,13 +134,15 @@ def validate(P, sch):
     4. 來源、目的地的 Buffer
     5. 每個中繼的轉送條件與 Buffer
     """
-    if not sch or sch[0][0].u != P.src or sch[-1][0].v != P.dst or sch[0][1] < P.g:
+    if not sch or sch[0][0].u != P.src or not is_dst(P, sch[-1][0].v) or sch[0][1] < P.g:
         return False
     for (a, _), (b, _) in zip(sch, sch[1:]):
         if a.v != b.u:
             return False
     nodes = [P.src] + [c.v for c, _ in sch]
     if len(set(nodes)) != len(nodes):            # 不重複經過同一節點
+        return False
+    if any(is_dst(P, n) for n in nodes[1:-1]):   # 到達任一目的地即結束，目的地不當中繼
         return False
     if not all(hop_ok(P, c, s) for c, s in sch):
         return False
@@ -208,6 +210,6 @@ def commit(P, sch):
     c, s = sch[-1]
     h = s + c.d
     A = h + S / c.r
-    put(P.dst, Curve([h, A], [Fr(0), S], [Fr(0), Fr(0)]))
+    put(c.v, Curve([h, A], [Fr(0), S], [Fr(0), Fr(0)]))
 
     return P._replace(cs=[c._replace(F=tuple(F[c.id])) for c in P.cs], O=O)

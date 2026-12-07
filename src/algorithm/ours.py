@@ -19,7 +19,7 @@ P.ct = True ：邊收邊轉（cut-through，送不能比收快）
 import heapq
 from collections import namedtuple
 from fractions import Fraction as Fr
-from .model import Curve, lag, out_index, ramp
+from .model import Curve, is_dst, lag, out_index, ramp
 from .validate import destination_ok, relay_ok, source_ok
 
 # 搜尋中的一個狀態：
@@ -210,9 +210,9 @@ def destination_filter(P, c, parts):
 
     快速檢查：peak(lo + 延遲, hi + 延遲 + 傳輸時間) + S ≤ M
     """
-    if P.dst in P.free:                             # Buffer 無上限（例如 hot spot）
+    if c.v in P.free:                               # Buffer 無上限（例如 hot spot）
         return parts
-    O = P.O.get(P.dst, Curve())
+    O = P.O.get(c.v, Curve())                       # c.v：這條連線到達的目的地
     if not O.ts:                                    # 目的地完全沒有占用
         return parts if P.S <= P.M else []
     d = P.S / c.r
@@ -358,13 +358,13 @@ def search(P, theta=None):
     # 第一跳：從來源出去的每條連線
     for c in out.get(P.src, []):
         parts = source_filter(P, c, candidate_range(P, c, P.g))
-        if c.v == P.dst:                # 一跳就到
+        if is_dst(P, c.v):              # 一跳就到
             parts = destination_filter(P, c, parts)
         insert(c, parts, None)
 
     while Q:
         _, _, L1 = heapq.heappop(Q)     # 取出最早到達的
-        if L1.c.v == P.dst:             # 已到目的地：這就是最早的
+        if is_dst(P, L1.c.v):           # 已到目的地（任一 hot spot）：這就是最早的
             return L1
         visited = track(path_nodes(P, L1))
         # 往下一跳展開：從 L1 到達的節點出去的每條連線
@@ -376,7 +376,7 @@ def search(P, theta=None):
             if not parts:
                 continue
             parts = buffer_filter(P, parts, L1, c2)
-            if c2.v == P.dst:
+            if is_dst(P, c2.v):
                 parts = destination_filter(P, c2, parts)
             insert(c2, parts, L1)
     return None
