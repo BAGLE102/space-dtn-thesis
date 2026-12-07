@@ -181,6 +181,8 @@ def source_filter(P, c, parts):
         視窗 [g, hi + d] 是這包在來源上「最多」會停留的範圍。
         假設整包一直疊在最高點上都不爆，那任何出發時間都不爆。
     """
+    if P.src in P.free:                             # Buffer 無上限
+        return parts
     O = P.O.get(P.src, Curve())
     d = P.S / c.r
     out = []
@@ -208,6 +210,8 @@ def destination_filter(P, c, parts):
 
     快速檢查：peak(lo + 延遲, hi + 延遲 + 傳輸時間) + S ≤ M
     """
+    if P.dst in P.free:                             # Buffer 無上限（例如 hot spot）
+        return parts
     O = P.O.get(P.dst, Curve())
     if not O.ts:                                    # 目的地完全沒有占用
         return parts if P.S <= P.M else []
@@ -246,6 +250,8 @@ def buffer_filter(P, parts, L1, c2):
     """
     c1 = L1.c
     n = c1.v                                        # 中繼節點
+    if n in P.free:                                 # Buffer 無上限；轉送條件已由 head 保證
+        return merge(parts)
     O = P.O.get(n, Curve())
     d1, d2, dl = P.S / c1.r, P.S / c2.r, c1.d       # 收的時間、送的時間、前一跳延遲
     gap = lag(P, c1, c2)
@@ -304,18 +310,24 @@ def path_nodes(P, L):
     return nodes
 
 
-def search(P):
+def search(P, theta=None):
     """Algorithm 2。回傳到達目的地的 Label，找不到回傳 None。
 
     和 Dijkstra 一樣用優先佇列，每次取出「最早到達」的 Label；
     第一個取出的到達目的地的 Label，就是最早到達。
 
+    theta：要求不重複經過的節點集合；None 代表全部節點。
     路徑不重複經過同一節點（2026-11-23 使用者決定）。原因：邊收邊轉時，
     同一包繞回同一節點，兩次停留可能在時間上重疊，檢查會少算自己的占用。
-    去重 reached 以（連線，已經過的節點）為單位，見 insert。
+    plan 會從小的 theta 開始逐步加大，見 plan。
+    去重 reached 以（連線，已經過且屬於 theta 的節點）為單位，見 insert。
     """
     out = out_index(P.cs)
     Q, tick, reached = [], 0, {}        # tick：同分時維持放入順序
+
+    def track(nodes):
+        """只記 theta 裡的節點；不在 theta 裡的節點允許重複經過，不必記。"""
+        return frozenset(nodes if theta is None else nodes & theta)
 
     def insert(c, parts, pred):
         """去重後把新的 Label 放進佇列。
@@ -326,10 +338,9 @@ def search(P):
         新 Label 能做到的，舊 Label 都做得到，所以扣掉不會漏解。
         已經過節點不是子集時不能扣：舊 Label 可能因為經過某個節點，
         後面反而走不下去（elementary SPPRC 的支配條件，Feillet et al. 2004）。
-        因為佇列依最早到達取出，先放進去的那段不會比較晚。
         """
         nonlocal tick
-        seen = frozenset(path_nodes(P, pred) | {c.v})     # 新 Label 已經過的節點
+        seen = track(path_nodes(P, pred) | {c.v})         # 新 Label 已經過的節點
         book = reached.setdefault(c.id, {})
         done = merge([iv for vis, ivs in book.items() if vis <= seen for iv in ivs])
         new = merge(minus(parts, done))
@@ -341,7 +352,7 @@ def search(P):
             # 排序依據：以最早出發 a 計算的到達時間 = a + 傳輸時間 + 延遲
             heapq.heappush(Q, (a + P.S / c.r + c.d, tick, Label(c, a, b, pred)))
 
-    if P.S > P.M:                       # 包比 Buffer 還大，不可能送
+    if P.S > P.M and P.src not in P.free:   # 包比 Buffer 還大，不可能送
         return None
 
     # 第一跳：從來源出去的每條連線
@@ -355,10 +366,10 @@ def search(P):
         _, _, L1 = heapq.heappop(Q)     # 取出最早到達的
         if L1.c.v == P.dst:             # 已到目的地：這就是最早的
             return L1
-        visited = path_nodes(P, L1)
+        visited = track(path_nodes(P, L1))
         # 往下一跳展開：從 L1 到達的節點出去的每條連線
         for c2 in out.get(L1.c.v, []):
-            if c2.v in visited:          # 不重複經過同一節點（2026-11-23 使用者決定）
+            if c2.v in visited:          # 不重複經過 theta 裡的節點
                 continue
             head = L1.lo + L1.c.d + lag(P, L1.c, c2)    # 下一跳最早可出發
             parts = candidate_range(P, c2, head)
@@ -396,6 +407,27 @@ def backtrack(P, goal):
 
 
 def plan(P):
-    """對外介面：回傳排程 [(連線, 出發時間), ...]，找不到回傳 None。"""
-    goal = search(P)
-    return backtrack(P, goal) if goal else None
+    """對外介面：回傳排程 [(連線, 出發時間), ...]，找不到回傳 None。
+
+    路徑不能重複經過節點。直接把所有節點都記進去，Label 會依「經過哪些節點」
+    分得很細、數量變多。所以採 decremental state space relaxation
+    （Righini & Salani 2008）：
+
+    1. theta 從空集合開始：只禁止重複經過 theta 裡的節點，其他節點暫時允許。
+       重複經過的節點不計入自己先前的占用，所以這是原問題的放寬，
+       找到的到達時間不會比原問題晚。
+    2. 找到的路徑沒有重複節點：它在原問題也可行，所以就是原問題的最早到達。
+    3. 有重複節點：把這些節點加入 theta，重新搜尋。
+       theta 最多加到全部節點，就是原問題本身，所以一定會結束。
+    """
+    theta = set()
+    while True:
+        goal = search(P, frozenset(theta))
+        if goal is None:                # 放寬後都無解，原問題也無解
+            return None
+        sch = backtrack(P, goal)
+        nodes = [P.src] + [c.v for c, _ in sch]
+        dup = {n for n in nodes if nodes.count(n) > 1}
+        if not dup:
+            return sch
+        theta |= dup

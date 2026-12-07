@@ -2,11 +2,16 @@
 
 更新日期：2026-12-07
 
+## 主模式、hot spot 與加速（2026-12-07 晚）
+
+- 決定：主模式 cut-through；hot spot Buffer 無上限（`Problem.free`，Ring Road 預設）。
+- `plan` 改 θ 逐步加大，結果不變，效能 seed 1 總時間 966 → 416 秒。
+- 待做：Ring Road（hot spot 無上限、cut-through）需在有原始 contact plan 的機器重跑；own=0 背景處理待決定；是否改「送到任一 hot spot 即算送達」待決定。
+
 ## `reached` 去重修正（2026-12-07）
 
 - 去重改以（連線, 已經過節點）判斷；反例、單元測試、驗證 3,000 案例 × 2 模式皆通過，驗證結果與 11/24 相同。
 - 代價：40 節點效能實驗計算時間增加 3.6–8.2 倍（seed 1）。11/24 效能結果需以修正後程式重跑。
-- 待決定：論文主模式（cut-through／store-and-forward）、own=0 背景檢查、目的地 Buffer 上限。
 
 ## `reached[c]` 獨立小例驗證（2026-12-05）
 

@@ -10,7 +10,8 @@ Contact = namedtuple("Contact", "id u v a b r d F")
 # cs: contacts; src,dst,g,S: 目前 bundle; M: 所有節點 buffer 上限
 # O: {node: Curve}; T: 期限 D*; F 存在 Contact 內
 # ct: True 為 cut-through（邊收邊送）；False（預設）為 store-and-forward（收完才送）
-Problem = namedtuple("Problem", "cs src dst g S M O T ct", defaults=(False,))
+# free: Buffer 無上限的節點（例如黃文龍學長拓樸的 hot spot）；預設沒有
+Problem = namedtuple("Problem", "cs src dst g S M O T ct free", defaults=(False, frozenset()))
 
 
 def lag(P, c1, c2):

@@ -60,6 +60,8 @@ def source_ok(P, c, s):
     例：g = 100、s = 110、S = 10、r = 1
         100～110 一直是 10，110～120 從 10 降到 0。
     """
+    if P.src in P.free:                           # Buffer 無上限
+        return True
     d = P.S / c.r
     f = s + d                                     # 送完的時間
     own = lambda t: P.S - ramp(t, s, f, P.S)      # 整包 − 已送出
@@ -82,6 +84,8 @@ def relay_ok(P, c1, s1, c2, s2):
             return False
     elif s2 < A:                     # 收完才轉：收完才送
         return False
+    if c1.v in P.free:               # Buffer 無上限：只檢查上面的轉送條件
+        return True
     # 這包在中繼的量 = 已收 − 已送
     own = lambda t: ramp(t, h, A, P.S) - ramp(t, s2, f, P.S)
     return stay_ok(P.O.get(c1.v, Curve()), P.M, h, f, own, Fr(0), [A, s2])
@@ -89,6 +93,8 @@ def relay_ok(P, c1, s1, c2, s2):
 
 def destination_ok(P, c, s):
     """目的地：只收不送，收的期間占空間，在 A（整包收完）那一刻交付、歸零。"""
+    if P.dst in P.free:                           # Buffer 無上限（例如 hot spot）
+        return True
     d = P.S / c.r
     h = s + c.d                                   # 開始收
     A = h + d                                     # 收完

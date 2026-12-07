@@ -1,6 +1,6 @@
 # Current Research State v01
 
-更新日期：2026-12-05。使用者確認採用 **2026-11-23 的研究模型**作為現行基準。此索引只釐清文件權威性與已知驗證狀態，不修改模型、演算法、實驗結果或檔名。
+更新日期：2026-12-07。使用者確認採用 **2026-11-23 的研究模型**作為現行基準。此索引只釐清文件權威性與已知驗證狀態，不修改模型、演算法、實驗結果或檔名。
 
 ## Canonical files
 
@@ -19,7 +19,9 @@
 - 時間為連續時間；每條 contact 使用已預約傳輸時段 `F_c` 檢查獨占，不再以 v04 的 aggregate quota `R_c` 作主模型限制。
 - 各節點 Buffer 有上限；接收增加、送出釋放，占用為分段線性。來源與目的地也計入。
 - 路徑不重複經過節點。搜尋使用 contact 的可出發區間 Label，目標是單包 earliest arrival；找不到可行路徑則拒絕。
-- 文件定義 store-and-forward 與 cut-through 兩種轉送方式。程式預設是 store-and-forward；**論文主模式尚未由本次選擇決定**。
+- 文件定義 store-and-forward 與 cut-through 兩種轉送方式。**論文主模式為 cut-through（2026-12-07 使用者決定）**；store-and-forward 保留為對照。程式參數預設仍是 store-and-forward，執行時需加 `--cut-through`。
+- Hot spot 的 Buffer 無上限（2026-12-07 使用者決定，採黃文龍學長的設定）：`Problem.free` 記錄這些節點，Ring Road 實驗預設 hot spot 1–6 屬於 free。
+- 規劃採 decremental state space relaxation：先只禁止重複經過集合 θ 的節點，找到的路徑有重複節點才把它們加入 θ 重搜（2026-12-07）。
 
 ## Historical model boundary
 
@@ -29,7 +31,7 @@
 
 - **（2026-12-07 已修正，見 [reached_visited_fix_20261207.md](review/reached_visited_fix_20261207.md)）** 原紀錄：**已確認同模型漏解**：[固定反例](review/reached_prefix_counterexample_20261203.md)中，store-and-forward 與 cut-through 搜尋皆回傳 `None`，但有 8 秒抵達的可行排程；[獨立 witness 檢查與 claim 盤點](review/validation_claim_audit_20261203.md)已保存。`reached[c.id]` 跨 prefix 合併，與依 prefix 禁止重訪的規則不相容。這是現行實作的 feasibility false negative，不只是未證明最優。
 - 修正後：固定反例通過；驗證 3,000 案例 × 2 模式與 11/24 伺服器結果逐筆相同；效能 seed 1 的 16 組中 15 組到達時間相同，計算時間在 40 節點增加 3.6–8.2 倍。11/24 效能結果的計算時間屬修正前，需以修正後程式重跑。原紀錄：同模型漏解處理並重新驗證前，**暫停以後續效能比較支持一般方法 claim**。既有格點 oracle 比對與回放屬指定設定下的測試證據，不能推成搜尋完整性或連續時間全域最優保證；不得直接修改演算法，候選修正交由主研究對話決定。
-- 11/23 formulation 要求每刻 `O_n(t) + own_n(t) ≤ M`，現有程式在 `own=0` 時略過背景超量檢查；合法背景輸入與檢查範圍尚待決定。
+- 11/23 formulation 要求每刻 `O_n(t) + own_n(t) ≤ M`，現有程式在 `own=0` 時略過背景超量檢查。實驗中背景由空開始、只寫入驗證通過的排程，所以背景永遠 ≤ M，略過不影響結果；只有驗證用小案例的人工背景會超過 M（3,000 案例中 1,320 個，含 2663）。處理方式待使用者決定（建議見 2026-12-07 對話：以「背景合法」為前提並改驗證產生器）。
 - 12/02 Buffer 說明中的開區段／切點端點規則尚待驗證。發現同模型反例時，依 AGENTS.md 停止後續效能比較並保存案例。
-- 論文以 cut-through 或 store-and-forward 為主模式、目的地 Buffer 與 hot spot 設定，仍待明確研究決定。不得從程式預設推定論文主模式。
+- 主模式（cut-through）與 hot spot Buffer 無上限已於 2026-12-07 決定；「送到任一 hot spot 即算送達」尚未決定。
 - 11/24 伺服器驗證結果是指定設定下的測試證據；不宣稱一般正確性、連續時間最優或多包聯合最優。

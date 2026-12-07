@@ -103,6 +103,8 @@ def solve_region(P, lo, hi, bps, feas, vals):
 
 def source_filter(P, c, parts):
     """SourceBufferFilter：來源從 g 起持有整包，邊送邊釋放。"""
+    if P.src in P.free:
+        return parts
     O = P.O.get(P.src, Curve())
     d = P.S / c.r
     out = []
@@ -125,6 +127,8 @@ def source_filter(P, c, parts):
 
 def destination_filter(P, c, parts):
     """DestinationFilter：目的地只收不送，整包收完時交付。"""
+    if P.dst in P.free:
+        return parts
     O = P.O.get(P.dst, Curve())
     if not O.ts:
         return parts if P.S <= P.M else []
@@ -156,6 +160,8 @@ def buffer_filter(P, parts, L1, c2):
     """
     c1 = L1.c
     n = c1.v
+    if n in P.free:                      # Buffer 無上限；時間條件已由 head 保證
+        return merge(parts)
     O = P.O.get(n, Curve())
     d1, d2, dl = P.S / c1.r, P.S / c2.r, c1.d
     gap = lag(P, c1, c2)
@@ -205,19 +211,23 @@ def path_nodes(P, L):
     return nodes
 
 
-def search(P):
+def search(P, theta=None):
     """Algorithm 2。回傳到目的地的 Label，找不到回傳 None。
 
-    路徑不重複經過同一節點。去重 reached 以（連線，已經過的節點）為單位：
-    同一連線上，只有已經過節點是新 Label 子集的舊 Label，才能扣掉新 Label 的區間
+    theta：要求不重複經過的節點集合；None 代表全部節點（路徑完全不重複經過節點）。
+    去重 reached 以（連線，已經過且屬於 theta 的節點）為單位：同一連線上，
+    只有這組節點是新 Label 子集的舊 Label，才能扣掉新 Label 的區間
     （elementary SPPRC 的支配條件，Feillet et al. 2004）。
     """
     out = out_index(P.cs)
     Q, tick, reached = [], 0, {}
 
+    def track(nodes):
+        return frozenset(nodes if theta is None else nodes & theta)
+
     def insert(c, parts, pred):
         nonlocal tick
-        seen = frozenset(path_nodes(P, pred) | {c.v})
+        seen = track(path_nodes(P, pred) | {c.v})
         book = reached.setdefault(c.id, {})
         done = merge([iv for vis, ivs in book.items() if vis <= seen for iv in ivs])
         new = merge(minus(parts, done))
@@ -228,7 +238,7 @@ def search(P):
             tick += 1
             heapq.heappush(Q, (a + P.S / c.r + c.d, tick, Label(c, a, b, pred)))
 
-    if P.S > P.M:
+    if P.S > P.M and P.src not in P.free:
         return None
     for c in out.get(P.src, []):
         parts = source_filter(P, c, candidate_range(P, c, P.g))
@@ -239,9 +249,9 @@ def search(P):
         _, _, L1 = heapq.heappop(Q)
         if L1.c.v == P.dst:
             return L1
-        visited = path_nodes(P, L1)
+        visited = track(path_nodes(P, L1))
         for c2 in out.get(L1.c.v, []):
-            if c2.v in visited:          # 不重複經過同一節點（2026-11-23 使用者決定）
+            if c2.v in visited:          # 不重複經過 theta 中的節點
                 continue
             head = L1.lo + L1.c.d + lag(P, L1.c, c2)
             parts = candidate_range(P, c2, head)
@@ -267,5 +277,23 @@ def backtrack(P, goal):
 
 
 def plan(P):
-    goal = search(P)
-    return backtrack(P, goal) if goal else None
+    """路徑不重複經過節點（2026-11-23 使用者決定），以 decremental state space relaxation 求解
+    （Righini & Salani 2008）：
+
+    1. theta 從空集合開始：只對 theta 裡的節點禁止重複經過，其他節點暫時允許。
+       允許重複經過時，重複經過的節點不計入自己先前的占用，所以這是原問題的放寬，
+       找到的最早到達不會比原問題晚。
+    2. 找到的路徑若沒有重複節點，它在原問題也可行，因此就是原問題的最早到達。
+    3. 否則把重複的節點加入 theta 再搜尋。theta 最多加到全部節點，即完整的原問題。
+    """
+    theta = set()
+    while True:
+        goal = search(P, frozenset(theta))
+        if goal is None:
+            return None
+        sch = backtrack(P, goal)
+        nodes = [P.src] + [c.v for c, _ in sch]
+        dup = {n for n in nodes if nodes.count(n) > 1}
+        if not dup:
+            return sch
+        theta |= dup

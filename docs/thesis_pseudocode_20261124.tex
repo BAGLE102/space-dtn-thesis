@@ -60,8 +60,10 @@ $L=(c, \mathit{lo}, \mathit{hi}, \mathit{pred})$ & Label：經連線 $c$，可�
 $Q$ & 優先佇列；Label 的鍵值為 $\mathit{lo}+\tau_c+d_c$（以最早時間開始時的到達時間） \\
 $L_1$ & 目前從 $Q$ 取出的 Label；$c_1 = L_1.c$ \\
 $L^\ast$ & 第一個終點為 $\mathit{dst}$ 的 Label \\
-$R[c]$ & 連線 $c$ 已放入過 $Q$ 的開始時間 \\
-$N$ & $L_1$ 這條路徑已經過的節點 \\
+$R[c]$ & 連線 $c$ 已放入過 $Q$ 的（已經過節點, 開始時間）紀錄 \\
+$\Theta$ & 搜尋時禁止重複經過的節點集合（演算法 \ref{alg:plan} 逐步加大） \\
+$N$ & $L_1$ 這條路徑已經過、且屬於 $\Theta$ 的節點 \\
+$\mathcal{F}$ & Buffer 無上限的節點（hot spot）；其來源、中繼、目的地檢查直接保留 \\
 $I,\ J$ & 開始時間的集合，可能由多段區間組成 \\
 $[\alpha,\beta]$ & $I$ 中的一段連續區間 \\
 $\sigma=[(c_1,s_1),\dots,(c_k,s_k)]$ & 輸出的排程：每段連線與其開始傳送時間 \\
@@ -97,10 +99,16 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
 \begin{algorithmic}[1]
 \Require 連線集合 $\mathcal{C}$（含各 $F_c$）、各節點 $O_n$、$M$、bundle $(\mathit{src},\mathit{dst},g,S,T)$
 \Ensure 排程 $\sigma=[(c_1,s_1),\dots,(c_k,s_k)]$，或 \Fail
-\If{$S > M$} \State \Return \Fail \EndIf
-\State $L^\ast \gets \Call{Search}{\,}$ \Comment{演算法 \ref{alg:search}}
-\If{$L^\ast = \Nil$} \State \Return \Fail \EndIf
-\State $\sigma \gets \Call{Backtrack}{L^\ast}$ \Comment{演算法 \ref{alg:backtrack}}
+\If{$S > M$ 且 $\mathit{src} \notin \mathcal{F}$} \State \Return \Fail \EndIf
+\State $\Theta \gets \emptyset$ \Comment{decremental state space relaxation（Righini \& Salani 2008）}
+\Loop
+  \State $L^\ast \gets \Call{Search}{\Theta}$ \Comment{演算法 \ref{alg:search}；只禁止重複經過 $\Theta$ 的節點}
+  \If{$L^\ast = \Nil$} \State \Return \Fail \Comment{放寬問題無解，原問題也無解} \EndIf
+  \State $\sigma \gets \Call{Backtrack}{L^\ast}$ \Comment{演算法 \ref{alg:backtrack}}
+  \State $D \gets \sigma$ 中出現兩次以上的節點
+  \If{$D = \emptyset$} \State \textbf{break} \Comment{無重複節點：即原問題的最早到達} \EndIf
+  \State $\Theta \gets \Theta \cup D$
+\EndLoop
 \If{$\sigma$ 未通過所有限制的獨立檢查} \State \Return \Fail \EndIf
 \State \Call{Commit}{$\sigma$} \Comment{演算法 \ref{alg:commit}}
 \State \Return $\sigma$
@@ -112,7 +120,7 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
 \caption{以區間 Label 搜尋最早到達}
 \label{alg:search}
 \begin{algorithmic}[1]
-\Function{Search}{\,}
+\Function{Search}{$\Theta$}
   \State $Q \gets$ 空的優先佇列；對所有 $c$，$R[c] \gets \emptyset$ \Comment{$R[c]$：連線 $c$ 已放入過的 (已經過節點, 時間) 紀錄}
   \ForAll{$c \in \mathcal{C}$ 且 $u_c = \mathit{src}$}
     \State $I \gets \Call{Candidate}{c, g}$ \Comment{演算法 \ref{alg:candidate}}
@@ -123,7 +131,7 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
   \While{$Q \ne \emptyset$}
     \State $L_1 \gets$ 取出 $Q$ 中鍵值最小者；$c_1 \gets L_1.c$
     \If{$v_{c_1} = \mathit{dst}$} \State \Return $L_1$ \EndIf
-    \State $N \gets$ 沿 $\mathit{pred}$ 回溯 $L_1$ 所經過的節點
+    \State $N \gets$ 沿 $\mathit{pred}$ 回溯 $L_1$ 所經過的節點 $\cap\ \Theta$
     \ForAll{$c_2 \in \mathcal{C}$ 且 $u_{c_2} = v_{c_1}$ 且 $v_{c_2} \notin N$}
       \State $t_0 \gets L_1.\mathit{lo} + d_{c_1} + \Delta(c_1, c_2)$ \Comment{$c_2$ 最早可開始傳送}
       \State $I \gets \Call{Candidate}{c_2, t_0}$
@@ -136,7 +144,7 @@ $\ell,\ u$ & 該段可行開始時間的下界、上界 \\
 \EndFunction
 \Statex
 \Function{Insert}{$c, I, \mathit{pred}$}
-  \State $V \gets \{\mathit{src}\} \cup$ 沿 $\mathit{pred}$ 經過的節點 $\cup \{v_c\}$ \Comment{新 Label 已經過的節點}
+  \State $V \gets (\{\mathit{src}\} \cup$ 沿 $\mathit{pred}$ 經過的節點 $\cup \{v_c\}) \cap \Theta$ \Comment{新 Label 已經過的 $\Theta$ 節點}
   \State $I \gets I \setminus \bigcup\{\,J : (V', J) \in R[c],\ V' \subseteq V\,\}$ \Comment{只被已經過節點較少的舊紀錄扣掉}
   \State $R[c] \gets R[c] \cup \{(V, I)\}$
   \ForAll{$I$ 中的每個最大區間 $[\alpha,\beta]$} \Comment{$I$ 被切成幾段，就建立幾個 Label}

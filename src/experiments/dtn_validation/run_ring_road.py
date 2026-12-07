@@ -10,6 +10,8 @@
 - 需求：來源為 cold spot（7–31）或衛星（32–47），目的地為隨機一個 hot spot（1–6），
   大小 300～3,000 KB 均勻取整數 KB，產生時間 0～38,350 秒均勻（約學長生成槽 1～1000），
   期限 86,400 秒。一筆 flow 視為一個不可分割的 bundle。
+- hot spot（1–6）Buffer 無上限（2026-12-07 使用者決定，同學長模型限制式 (4) 不含 hot spot）；
+  加 --hot-limited 可還原 11 月的設定（hot spot 也受 --buffer-mb 限制）。
 
 每跑完一組寫入一行 JSON，可中斷續跑。
 """
@@ -72,8 +74,8 @@ def plan_one(method, P):
     return None, "no_route" if tried == 0 else "replay_rejected"
 
 
-def run_job(cs, seed, n, M, method, ct, release, T):
-    P = Problem(cs, None, None, Fr(0), Fr(1), M, {}, T, ct)
+def run_job(cs, seed, n, M, method, ct, release, T, free=frozenset(HOT)):
+    P = Problem(cs, None, None, Fr(0), Fr(1), M, {}, T, ct, frozenset(free))
     rows = []
     for i, (u, v, g, S) in enumerate(demands(seed, n, release)):
         P = P._replace(src=u, dst=v, g=g, S=S)
@@ -120,26 +122,31 @@ def main():
     ap.add_argument("--rate-mbps", type=Fr, default=Fr(1, 10))
     ap.add_argument("--release", type=int, default=38350)
     ap.add_argument("--cut-through", action="store_true")
+    ap.add_argument("--hot-limited", action="store_true", help="hot spot 也受 Buffer 上限（11 月設定）")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     cs = load_contacts(a.plan, a.rate_mbps)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    done = runio.load_done(a.out, lambda r: (r["flows"], r["seed"], r["method"]), complete_job)
+    # 11 月的結果檔沒有 hot_unlimited，視為 False；設定不同的紀錄不算已完成
+    done = runio.load_done(a.out, lambda r: (r["flows"], r["seed"], r["method"], r.get("hot_unlimited", False)),
+                           complete_job)
     with open(a.out, "a") as fh:
         for n in a.flows:
             for seed in range(1, a.seeds + 1):
                 for m in a.methods:
-                    if (n, seed, m) in done:
+                    if (n, seed, m, not a.hot_limited) in done:
                         continue
                     t0 = time.perf_counter()
                     try:
-                        rows, peaks = run_job(cs, seed, n, a.buffer_mb, m, a.cut_through, a.release, Fr(86400))
+                        rows, peaks = run_job(cs, seed, n, a.buffer_mb, m, a.cut_through, a.release, Fr(86400),
+                                              frozenset() if a.hot_limited else frozenset(HOT))
                     except ScheduleValidationError as error:
                         runio.record_failure_and_stop(a.out, error.args[0],
                                                      "flows=%d seed=%d %s" % (n, seed, m))
                     ok = sum(r["arr"] is not None for r in rows)
                     rec = dict(flows=n, seed=seed, method=m, ct=a.cut_through,
+                               hot_unlimited=not a.hot_limited,
                                buffer_mb=float(a.buffer_mb), rate_mbps=float(a.rate_mbps),
                                delivered=ok, total=len(rows), wall=time.perf_counter() - t0,
                                rows=rows, node_peak_mb=peaks)

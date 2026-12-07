@@ -2,7 +2,7 @@
 
 對應程式：`src/experiments/dtn_validation/dtn/`，註解版在 `src/algorithm/`。
 
-本版已包含 2026-11-23 的修改：路徑不重複經過同一節點。
+本版已包含 2026-11-23 的修改：路徑不重複經過同一節點；2026-12-07 的修改：去重加入已經過節點、規劃改為逐步加大 θ、Buffer 無上限節點 free。
 
 中文版在前，英文版在後，兩版內容一一對應。
 
@@ -22,13 +22,15 @@
 | lag(c1, c2) | 收完才轉：τ(c1)；邊收邊轉：max(0, τ(c1) − τ(c2)) |
 | ramp(t, x, y) | x 到 y 由 0 直線升到 S，t 時刻的值 |
 | Label L = (c, lo, hi, pred) | 走連線 c，可在 [lo, hi] 任一時間出發，前一跳 pred |
+| free | Buffer 無上限的節點（hot spot）；這些節點的來源、中繼、目的地篩選直接保留整段 |
+| θ | 搜尋時禁止重複經過的節點集合 |
 
 ## 演算法 1：依序規劃所有包
 
 ```
 輸入：連線集合、需求清單（依產生時間排序）
 對每一包 (src, dst, g)：
-    sch ← 規劃(src, dst, g)                      // 演算法 2～6
+    sch ← 規劃(src, dst, g)                      // 演算法 2′
     若 sch 存在 且 驗證(sch) 通過：
         寫入(sch)                                 // 演算法 7
         記為送達
@@ -36,10 +38,26 @@
         記為未送達
 ```
 
-## 演算法 2：搜尋
+## 演算法 2′：規劃（逐步加大 θ）
+
+decremental state space relaxation（Righini & Salani 2008）。只禁止重複經過 θ 裡的節點，
+是原問題的放寬，找到的到達時間不晚於原問題；路徑沒有重複節點時就是原問題的最早到達。
 
 ```
-若 S > M：回傳 找不到
+規劃(src, dst, g)：
+    θ ← 空集合
+    重複：
+        sch ← 搜尋(θ)                             // 演算法 2
+        若 sch 是 找不到：回傳 找不到
+        重複節點 ← sch 中出現兩次以上的節點
+        若 重複節點 是空的：回傳 sch
+        θ ← θ ∪ 重複節點
+```
+
+## 演算法 2：搜尋(θ)
+
+```
+若 S > M 且 src ∉ free：回傳 找不到
 Q ← 空的優先佇列（依到達時間排序）
 reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區間）紀錄）
 
@@ -52,9 +70,9 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 當 Q 不是空的：
     L1 ← 取出 Q 中到達時間最早的 Label
     若 L1.c.v = dst：回傳 回推(L1)               // 演算法 6
-    已經過 ← {src} ∪ {L1 路徑上每一跳的終點}
+    已經過 ← ({src} ∪ {L1 路徑上每一跳的終點}) ∩ θ
     對每條從 L1.c.v 出去的連線 c2：
-        若 c2.v ∈ 已經過：跳過                   // 不重複經過同一節點
+        若 c2.v ∈ 已經過：跳過                   // 不重複經過 θ 裡的節點
         head ← L1.lo + L1.c.d + lag(L1.c, c2)
         P ← 候選區間(c2, head)
         若 P 是空的：跳過
@@ -64,7 +82,7 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 回傳 找不到
 
 放入(c, P, pred)：
-    V ← {src} ∪ {pred 路徑上每一跳的終點} ∪ {c.v}   // 新 Label 已經過的節點
+    V ← ({src} ∪ {pred 路徑上每一跳的終點} ∪ {c.v}) ∩ θ   // 新 Label 已經過的 θ 節點
     已放 ← 合併(reached[c] 中「已經過節點 ⊆ V」的紀錄的區間)
     新的 ← 合併(P − 已放)                        // 只被已經過節點較少的舊紀錄扣掉
     若 新的 是空的：結束
@@ -87,6 +105,8 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 ```
 
 ## 演算法 4：Buffer 篩選（先快速檢查，不行再細緻檢查）
+
+節點屬於 free 時，該節點的篩選直接回傳 P（轉送時間條件已由 head 保證）。
 
 ```
 4a 來源篩選(c, P)：                              // 這包在來源：g 起占 S，出發後邊送邊降
@@ -197,7 +217,7 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 ## 已知限制
 
 1. （2026-12-07 已修正）reached 原本只以連線去重，加上「不重複經過節點」會漏解；現改以（連線, 已經過節點）判斷，見放入()。
-2. 停留檢查在 own = 0 的時刻不檢查，只在背景占用本身超過 M 時有影響。
+2. 停留檢查在 own = 0 的時刻不檢查，只在背景占用本身超過 M 時有影響。背景由空開始、逐包驗證後寫入時不會超過 M（見 current_research_state）。
 3. 逐包規劃，不保證所有包一起看的最佳。
 
 ---
@@ -216,13 +236,15 @@ reached[c] ← 空集合（每條連線已放過的（已經過節點, 出發區
 | lag(c1, c2) | Store-and-forward: τ(c1); cut-through: max(0, τ(c1) − τ(c2)) |
 | ramp(t, x, y) | Linear rise from 0 at x to S at y, evaluated at t |
 | Label L = (c, lo, hi, pred) | Use contact c, depart at any time in [lo, hi], previous hop pred |
+| free | Nodes with unlimited buffer (hot spots); their source, relay and destination filters keep P unchanged |
+| θ | Nodes that the search forbids visiting twice |
 
 ## Algorithm 1: Sequential planning
 
 ```
 Input: contacts, demands sorted by creation time
 for each bundle (src, dst, g):
-    sch ← Plan(src, dst, g)                       // Algorithms 2–6
+    sch ← Plan(src, dst, g)                       // Algorithm 2′
     if sch exists and Validate(sch):
         Commit(sch)                               // Algorithm 7
         mark delivered
@@ -230,10 +252,27 @@ for each bundle (src, dst, g):
         mark not delivered
 ```
 
-## Algorithm 2: Search
+## Algorithm 2′: Plan (growing θ)
+
+Decremental state space relaxation (Righini & Salani 2008). Forbidding revisits only for nodes in θ
+relaxes the problem, so the arrival found is never later than the true optimum; if the path has no
+repeated node, it is the earliest arrival of the original problem.
 
 ```
-if S > M: return NONE
+Plan(src, dst, g):
+    θ ← ∅
+    repeat:
+        sch ← Search(θ)                           // Algorithm 2
+        if sch = NONE: return NONE
+        dup ← nodes that appear more than once in sch
+        if dup = ∅: return sch
+        θ ← θ ∪ dup
+```
+
+## Algorithm 2: Search(θ)
+
+```
+if S > M and src ∉ free: return NONE
 Q ← empty priority queue (ordered by arrival time)
 reached[c] ← ∅ for every contact c   // records of (visited nodes, departure intervals)
 
@@ -246,9 +285,9 @@ for each contact c leaving src:
 while Q is not empty:
     L1 ← pop the label with the earliest arrival
     if L1.c.v = dst: return Backtrack(L1)         // Algorithm 6
-    visited ← {src} ∪ {end node of every hop on L1's path}
+    visited ← ({src} ∪ {end node of every hop on L1's path}) ∩ θ
     for each contact c2 leaving L1.c.v:
-        if c2.v ∈ visited: continue               // no node is visited twice
+        if c2.v ∈ visited: continue               // no node of θ is visited twice
         head ← L1.lo + L1.c.d + lag(L1.c, c2)
         P ← CandidateRange(c2, head)
         if P = ∅: continue
@@ -258,7 +297,7 @@ while Q is not empty:
 return NONE
 
 Insert(c, P, pred):
-    V ← {src} ∪ {end node of every hop of pred} ∪ {c.v}   // nodes visited by the new label
+    V ← ({src} ∪ {end node of every hop of pred} ∪ {c.v}) ∩ θ   // θ-nodes visited by the new label
     done ← Merge(intervals of records in reached[c] whose visited set ⊆ V)
     new ← Merge(P − done)                         // only labels with fewer visited nodes can cover it
     if new = ∅: return
@@ -281,6 +320,8 @@ CandidateRange(c, head):
 ```
 
 ## Algorithm 4: Buffer filters (fast check first, detailed check if it fails)
+
+If the node is in free, its filter returns P unchanged (the forwarding timing is already guaranteed by head).
 
 ```
 4a SourceFilter(c, P):                            // bundle holds S from g, drains while sending
@@ -392,5 +433,5 @@ Validate(sch): starts at src, ends at dst, s0 ≥ g, consecutive hops connect, n
 ## Known limitations
 
 1. (Fixed 2026-12-07) reached used to deduplicate per contact only, which missed feasible paths under the no-revisit rule; it now compares (contact, visited nodes), see Insert().
-2. StayCheck skips instants where own = 0; this matters only when background occupancy already exceeds M.
+2. StayCheck skips instants where own = 0; this matters only when background occupancy already exceeds M. A background that starts empty and only receives validated commits never exceeds M (see current_research_state).
 3. Bundles are planned one at a time, so the result is not guaranteed to be optimal for all bundles together.

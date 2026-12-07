@@ -33,7 +33,8 @@ Contact = namedtuple("Contact", "id u v a b r d F")
 #   O    {節點: Curve}，各節點已被前面的包占用的 Buffer（就是 O_n）
 #   T    期限，必須在 T 之前送到
 #   ct   True = 邊收邊轉（cut-through）；False = 收完才轉（store-and-forward，預設）
-Problem = namedtuple("Problem", "cs src dst g S M O T ct", defaults=(False,))
+#   free Buffer 無上限的節點集合（例如黃文龍學長拓樸的 hot spot）；預設沒有
+Problem = namedtuple("Problem", "cs src dst g S M O T ct free", defaults=(False, frozenset()))
 
 
 def lag(P, c1, c2):

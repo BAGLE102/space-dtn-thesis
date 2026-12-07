@@ -1,5 +1,13 @@
 # 更新紀錄
 
+## 2026-12-07（晚）
+
+- 使用者決定：論文主模式為 cut-through；採黃文龍學長拓樸設定，hot spot Buffer 無上限。
+- `Problem` 新增 `free`（Buffer 無上限節點）；`validate` 的來源／中繼／目的地檢查與 `ours` 的三個篩選對 free 節點直接通過（中繼仍檢查轉送時間）。`run_ring_road.py` 預設 hot spot 1–6 為 free，新增 `--hot-limited` 還原 11 月設定，續跑鍵加入 `hot_unlimited`。
+- 加速：`plan` 改用 decremental state space relaxation（θ 逐步加大）。效能 seed 1 的 16 組到達時間與修正版完全相同，總計算時間 966 → 416 秒（修正前 245 秒）。先試的 Feillet 不可達節點做法在隨機拓樸反而變慢，未採用。
+- 新增 `tests/test_dssr_and_free_nodes.py`；驗證 3,000 案例 × 2 模式重跑，與 11/24 結果逐筆相同。註解版 `src/algorithm` 同步。
+- 問題定義、虛擬碼（md 中英、tex）、現行研究狀態、交接手冊同步更新。
+
 ## 2026-12-07
 
 - 經使用者確認，修正 `reached` 去重漏解：`insert()` 改以（連線, 已經過節點）記錄，新 Label 只被已經過節點為其子集的舊紀錄扣除（elementary SPPRC 支配條件）。`dtn/ours.py` 與註解版 `src/algorithm/ours.py` 同步；`tests/test_reached_prefix_counterexample.py` 移除 expected failure。

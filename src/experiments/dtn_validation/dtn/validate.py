@@ -24,6 +24,8 @@ def stay_ok(O, M, start, end, own, own_end, pts=()):
 
 
 def source_ok(P, c, s):
+    if P.src in P.free:
+        return True
     d = P.S / c.r
     f = s + d
     own = lambda t: P.S - ramp(t, s, f, P.S)
@@ -40,11 +42,15 @@ def relay_ok(P, c1, s1, c2, s2):
             return False
     elif s2 < A:                     # store-and-forward：收完才送
         return False
+    if c1.v in P.free:               # Buffer 無上限：只檢查上面的時間條件
+        return True
     own = lambda t: ramp(t, h, A, P.S) - ramp(t, s2, f, P.S)
     return stay_ok(P.O.get(c1.v, Curve()), P.M, h, f, own, Fr(0), [A, s2])
 
 
 def destination_ok(P, c, s):
+    if P.dst in P.free:
+        return True
     d = P.S / c.r
     h = s + c.d
     A = h + d
