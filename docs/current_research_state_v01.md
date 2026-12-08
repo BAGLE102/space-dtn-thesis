@@ -19,7 +19,7 @@
 - 時間為連續時間；每條 contact 使用已預約傳輸時段 `F_c` 檢查獨占，不再以 v04 的 aggregate quota `R_c` 作主模型限制。
 - 各節點 Buffer 有上限；接收增加、送出釋放，占用為分段線性。來源與目的地也計入。
 - 路徑不重複經過節點。搜尋使用 contact 的可出發區間 Label，目標是單包 earliest arrival；找不到可行路徑則拒絕。
-- 文件定義 store-and-forward 與 cut-through 兩種轉送方式。**論文主模式為 cut-through（2026-12-07 使用者決定）**；store-and-forward 保留為對照。程式參數預設仍是 store-and-forward，執行時需加 `--cut-through`。
+- 文件定義 store-and-forward 與 cut-through 兩種轉送方式。**論文主模式為 cut-through（2026-12-07 使用者決定）**。2026-12-08 使用者決定：論文與簡報只呈現 cut-through，不再做與 store-and-forward 的比較；程式中的 store-and-forward 選項保留但不使用。程式參數預設仍是 store-and-forward，執行時需加 `--cut-through`。
 - Hot spot 的 Buffer 無上限（2026-12-07 使用者決定，採黃文龍學長的設定）：`Problem.free` 記錄這些節點，Ring Road 實驗預設 hot spot 1–6 屬於 free。
 - 送到任一 hot spot 即算送達（2026-12-07 使用者決定，採黃文龍學長的設定）：`Problem.dst` 可為節點集合；路徑碰到第一個目的地就結束，目的地不當中繼。Ring Road 預設如此，`--fixed-hot` 可還原指定 hot spot。
 - 規劃採 decremental state space relaxation：先只禁止重複經過集合 θ 的節點，找到的路徑有重複節點才把它們加入 θ 重搜（2026-12-07）。
