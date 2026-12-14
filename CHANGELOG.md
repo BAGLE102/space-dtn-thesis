@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## 2026-12-14（補上 12/9～12/14 的工作）
+
+- 新增 `src/experiments/relay_infeasible_interval/`：中繼 Buffer 判定的不可行區間法（12/9 稱禁止區間法）獨立實作、三關驗證腳本、隨機拓樸與 Ring Road 計時腳本及 12/9 原始結果。絕對路徑改為相對路徑；Ring Road contact plan 改由 `RING_ROAD_PLAN` 或 `tmp/topology_sources/` 讀取（原檔不提交）。`ours.py` 未修改。
+- 12/14 在 repo 路徑重跑：隨機中繼 383 案例、邊界 281 案例皆 0 不一致；端到端 5,961 包與現行程式全部相同，較晚 0、漏解 0、回放失敗 0。
+- 新增文件：`docs/relay_forbidden_start_general_v1.0.md`（12/8 forbidden-start 一般式）、`docs/relay_infeasible_interval_proof_v1.0.md`（證明與驗證，未經老師審閱）、`docs/relay_two_methods_random_topology_20261209.md`、`docs/relay_two_methods_ring_road_20261209.md`、`docs/advisor_multi_neighbor_rate_20261214.md`（老師 12/9 多鄰居速率問題與待確認假設）、`docs/handoff_20261214.md`（AI 交接 prompt）。
+- `output/presentations/` 加入 12/7～12/14 簡報 30 份：方法可行性報告、Buffer 判定 SOP、切點斜率法、危險區法、禁止區間法、新方法提案、簡易提案、1212 不可行區間法完整介紹、1214 開會報告、口試簡報初稿 v0.1（只有背景、文獻、方法），以及禁止區間法前 12 頁講稿。
+
 ## 2026-12-08
 
 - 使用者決定：只採用 cut-through，論文與簡報不再呈現與 store-and-forward 的比較（`current_research_state_v01.md`）。
