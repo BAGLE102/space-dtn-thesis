@@ -1,5 +1,10 @@
 # 更新紀錄
 
+## 2026-12-14（晚，12/9 疑問重新解讀）
+
+- 重讀 12/9 會議逐字稿：老師把 rate out 理解成節點總送出速率，並以為判斷只看進來那一刻的快照；式子本身正確，問題是符號不精準。「各連線速率獨立或共用」是先前的過度解讀，不再列為待確認事項。
+- 改寫 `docs/advisor_multi_neighbor_rate_20261214.md`；更新交接 prompt、PROGRESS。新增 `output/presentations/1214_中繼Buffer判定_開會報告_v1.1.pptx`：第 2～4 頁改為老師的理解、總占用分解 O_B(t) ＋ q_b(t)、背景不是快照；Q_max 改寫為 S(1 − min(r₁, r₂)/max(r₁, r₂))。
+
 ## 2026-12-14（補上 12/9～12/14 的工作）
 
 - 新增 `src/experiments/relay_infeasible_interval/`：中繼 Buffer 判定的不可行區間法（12/9 稱禁止區間法）獨立實作、三關驗證腳本、隨機拓樸與 Ring Road 計時腳本及 12/9 原始結果。絕對路徑改為相對路徑；Ring Road contact plan 改由 `RING_ROAD_PLAN` 或 `tmp/topology_sources/` 讀取（原檔不提交）。`ours.py` 未修改。
