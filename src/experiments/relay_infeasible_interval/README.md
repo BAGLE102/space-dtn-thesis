@@ -25,6 +25,7 @@
 | `check_end_to_end.py` | 3,000 個驗證情境、5,961 包，整個規劃流程只換中繼判定，對照現行結果與格點 oracle |
 | `bench_random_topology.py topo N M seed old/new` | 隨機拓樸計時（config.json 的 performance 設定） |
 | `bench_ring_road.py flows seed M old/new/newq` | Ring Road 計時；contact plan 路徑用環境變數 `RING_ROAD_PLAN`，預設 `tmp/topology_sources/`（原檔不提交） |
+| `check_k_upper_bound.py N` | 前一跳受 hi₁ 限制時，以單一上界 s_max ＝ min(轉折點上界, z₁) 求可行集合，與逐點真值比對 |
 | `results/` | 12/9 的計時原始結果與摘要 |
 
 ## 驗證結果（12/9；12/14 在 repo 路徑重跑小規模皆通過）
