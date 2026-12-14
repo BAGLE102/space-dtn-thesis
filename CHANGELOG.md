@@ -1,5 +1,9 @@
 # 更新紀錄
 
+## 2026-12-14（命題 5.9 審閱稿）
+
+- 新增 [命題 5.9 v1.1](docs/proposition_5_9_20261214_v1.1.md)，區分現行 SEARCH 的條件式保證與候選方案 C。含反例及 Ring Road 設定分析。僅更新文件，未修改演算法。
+
 ## 2026-12-14（深夜，終止性反例）
 
 - 重現另一個模型指出的問題：d = 0 且等速的迴圈下，DSSR 放寬搜尋的單輪 SEARCH 可能不終止（Label 右端點幾何逼近上限）。保存反例 `src/experiments/dtn_validation/counterexamples/zero_delay_loop.py` 與說明 `docs/review/nontermination_zero_delay_loop_20261214.md`，列出三個候選修正，待使用者決定；未修改演算法。
