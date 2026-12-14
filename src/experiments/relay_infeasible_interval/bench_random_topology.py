@@ -9,7 +9,7 @@ from dtn import topology, validate as V
 from dtn.model import Problem, arrival, Curve, lag
 from smart3 import smart_filter3 as smart_filter2  # 不可行區間法（視窗版）
 
-OLD = ours.buffer_filter
+OLD = ours.buffer_filter_cut          # 切點法（2026-12-15 起主程式改用新方法，這裡明確指定舊方法）
 cfg = json.load(open(os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dtn_validation"), "config.json")))["performance"]
 
 def make_new(stat):

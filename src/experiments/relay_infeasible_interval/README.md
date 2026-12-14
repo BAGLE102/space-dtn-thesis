@@ -2,7 +2,7 @@
 
 使用者 12/12 起把「禁止區間法」改稱「不可行區間法」；程式與 12/9 文件仍沿用舊名，兩者指同一方法。
 
-**狀態**：獨立實作，尚未取代 `dtn_validation/dtn/ours.py` 的 `buffer_filter`（切點加斜率法）。換掉主程式需使用者確認。只處理中繼節點；來源與目的地仍用現行做法。證明已寫出（`docs/relay_infeasible_interval_proof_v1.0.md`），尚未經指導教授審閱。
+**狀態（2026-12-15 更新）**：已換入主程式，正式版本在 `dtn_validation/dtn/infeasible.py`（無 BIG 時間上限；前一跳受限的中繼與來源都改用單一上界 s_max）。`ours.py` 的 `source_filter`、`buffer_filter` 在 cut-through 下呼叫新方法；切點法保留為 `source_filter_cut`、`buffer_filter_cut`，本資料夾的核對與計時腳本都明確以 `*_cut` 當舊方法。本資料夾的 `smart*.py` 為原型，保留作紀錄。
 
 ## 方法摘要
 
@@ -26,6 +26,10 @@
 | `bench_random_topology.py topo N M seed old/new` | 隨機拓樸計時（config.json 的 performance 設定） |
 | `bench_ring_road.py flows seed M old/new/newq` | Ring Road 計時；contact plan 路徑用環境變數 `RING_ROAD_PLAN`，預設 `tmp/topology_sources/`（原檔不提交） |
 | `check_k_upper_bound.py N` | 前一跳受 hi₁ 限制時，以單一上界 s_max ＝ min(轉折點上界, z₁) 求可行集合，與逐點真值比對 |
+| `check_main_validation.py` | 主程式換新方法後：驗證情境逐次比對新舊判定、逐包比對到達時間與 oracle |
+| `check_main_random_topology.py topo N M seed` | 同上，隨機拓樸，與 12/9 切點法結果逐包比對（環境變數 RULE 可選 C／C2） |
+| `check_main_ring_road.py flows seed M` | 同上，Ring Road |
+| `check_edge_main.py N` | 主程式版本的邊界案例逐點核對 |
 | `results/` | 12/9 的計時原始結果與摘要 |
 
 ## 驗證結果（12/9；12/14 在 repo 路徑重跑小規模皆通過）

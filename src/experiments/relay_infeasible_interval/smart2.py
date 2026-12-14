@@ -7,7 +7,7 @@ from dtn.model import Curve, lag, ramp
 from dtn.ours import merge
 from smart import minus_open
 
-BIG = Fr(10**9)
+BIG = Fr(10**9)   # 原型的時間上限（Unix 絕對時間會超過）；主程式版本 dtn/infeasible.py 以 None 表示無窮，無此限制
 
 def level_set(ts, left, right, thr, tail_lo, tail_hi):
     """{t : f(t) > thr} 的開區間（f 為折線，left/right 為頂點左右極限，tail 為兩端常數）。"""

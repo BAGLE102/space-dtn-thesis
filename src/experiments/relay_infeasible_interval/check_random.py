@@ -3,7 +3,7 @@ import sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fsi import case, star
 from smart3 import smart_filter3 as smart_filter2  # 不可行區間法（視窗版）
-from dtn.ours import buffer_filter
+from dtn.ours import buffer_filter_cut as buffer_filter  # 對照組：切點法
 from dtn.validate import relay_ok
 from dtn.model import lag
 from fractions import Fraction as Fr

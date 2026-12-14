@@ -10,7 +10,7 @@ from dtn.model import Problem, arrival, Curve, lag, ramp
 from run_ring_road import load_contacts, demands, HOT
 from smart3 import smart_filter3
 
-OLD = ours.buffer_filter
+OLD = ours.buffer_filter_cut          # 切點法（2026-12-15 起主程式改用新方法，這裡明確指定舊方法）
 PLAN = os.environ.get("RING_ROAD_PLAN", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tmp", "topology_sources", "RingRoad_16sats_Walker_6hotspots_simtime24hs_comrange1000km.txt"))
 
 def make(method, st):

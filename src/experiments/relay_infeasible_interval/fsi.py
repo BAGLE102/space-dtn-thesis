@@ -11,7 +11,7 @@ from fractions import Fraction as Fr
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dtn_validation"))
 from dtn.model import Contact, Curve, Problem, lag, ramp  # noqa: E402
-from dtn.ours import Label, buffer_filter, candidate_range  # noqa: E402
+from dtn.ours import Label, buffer_filter_cut as buffer_filter, candidate_range  # noqa: E402  對照組：切點法
 from dtn.validate import relay_ok  # noqa: E402
 
 INF = None  # 無界端點

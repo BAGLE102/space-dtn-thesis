@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dtn_validation"))
 from fractions import Fraction as Fr
 from dtn.model import Curve, lag
-from dtn.ours import buffer_filter, merge
+from dtn.ours import buffer_filter_cut as buffer_filter, merge  # 對照組：切點法
 
 def minus_open(parts, a, b):
     """閉區間集合扣掉開區間 (a, b)。"""

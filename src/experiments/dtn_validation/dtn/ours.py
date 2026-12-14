@@ -1,14 +1,25 @@
 """本方法：區間 Label。對應文件 Algorithm 2~6。
 
 P.ct=False：store-and-forward（收完才送）；P.ct=True：cut-through（邊收邊送，送不能比收快）。
+
+2026-12-15：
+- Buffer 判定換成新方法（dtn/infeasible.py）：來源與前一跳受限的中繼用單一上界 s_max，
+  前一跳不受限的中繼用不可行區間法；store-and-forward 與目的地仍用切點法。
+  切點法保留為 source_filter_cut、buffer_filter_cut，供驗證對照。
+- 搜尋加入方案 C：取出的 Label 路徑若重複經過節點，立即回傳 Repeat，plan 把這些節點加入 θ 重搜。
+  保證每一輪搜尋終止（零傳播延遲迴圈也成立），見 docs/proposition_5_9_20261214_v1.1.md 附錄 C。
 """
 import heapq
 from collections import namedtuple
 from fractions import Fraction as Fr
 from .model import Curve, is_dst, lag, out_index, ramp
 from .validate import destination_ok, relay_ok, source_ok
+from . import infeasible
 
 Label = namedtuple("Label", "c lo hi pred")
+Repeat = namedtuple("Repeat", "nodes")       # 方案 C：取出的 Label 重複經過這些節點
+# 重複經過節點時的處理："C"（預設）＝取出就中斷重搜；"C2"＝只在重複段全為零權重弧時中斷
+REPEAT_RULE = "C"
 
 
 def subtract_open(parts, x, y):
@@ -103,8 +114,8 @@ def solve_region(P, lo, hi, bps, feas, vals):
     return merge(res)
 
 
-def source_filter(P, c, parts):
-    """SourceBufferFilter：來源從 g 起持有整包，邊送邊釋放。"""
+def source_filter_cut(P, c, parts):
+    """SourceBufferFilter（切點法，保留作驗證對照）：來源從 g 起持有整包，邊送邊釋放。"""
     if P.src in P.free:
         return parts
     O = P.O.get(P.src, Curve())
@@ -154,8 +165,8 @@ def destination_filter(P, c, parts):
     return out
 
 
-def buffer_filter(P, parts, L1, c2):
-    """Algorithm 4：中間節點 buffer。每個 s2 只測最晚的 s1*。
+def buffer_filter_cut(P, parts, L1, c2):
+    """Algorithm 4（切點法，保留作驗證對照）：中間節點 buffer。每個 s2 只測最晚的 s1*。
 
     s1* = min(L1.hi, s2 − dl − lag)；store-and-forward 時 lag = S/r1，
     cut-through 時 lag = max(0, S/r1 − S/r2)。
@@ -204,6 +215,67 @@ def buffer_filter(P, parts, L1, c2):
     return merge(out)
 
 
+def source_filter(P, c, parts):
+    """來源 Buffer 判定：單一上界 s_max（新方法）。
+
+    新方法的推導以「背景合法」（O ≤ M）為前提；相關時間窗內背景超過 M 時（例如 11 月的人工背景測試），
+    退回切點法，保持原行為。
+    """
+    if P.src in P.free or not parts:
+        return parts
+    O = P.O.get(P.src, Curve())
+    if O.peak(P.g, max(hi for _, hi in parts) + P.S / c.r) > P.M:
+        return source_filter_cut(P, c, parts)
+    return infeasible.source_filter(P, c, parts)
+
+
+def buffer_filter(P, parts, L1, c2):
+    """中繼 Buffer 判定：cut-through 且相關時間窗內背景合法時用新方法；否則用切點法。"""
+    if not P.ct or not parts or L1.c.v in P.free:
+        return buffer_filter_cut(P, parts, L1, c2)
+    O = P.O.get(L1.c.v, Curve())
+    if O.peak(L1.lo + L1.c.d, max(hi for _, hi in parts) + P.S / c2.r) > P.M:
+        return buffer_filter_cut(P, parts, L1, c2)
+    return infeasible.relay_filter(P, parts, L1, c2)
+
+
+def path_seq(P, L):
+    """Label L 的節點序列（含來源，依路徑順序），用來檢查是否重複經過。"""
+    seq = []
+    while L is not None:
+        seq.append(L.c.v)
+        L = L.pred
+    seq.append(P.src)
+    return seq[::-1]
+
+
+def path_chain(L):
+    """Label L 的前驅鏈（第一跳在前）。"""
+    ch = []
+    while L is not None:
+        ch.append(L)
+        L = L.pred
+    return ch[::-1]
+
+
+def zero_weight_repeats(P, L):
+    """方案 C2：重複經過的節點中，兩次造訪之間每條弧權重 w = d + lag 皆為 0 者。
+
+    零權重迴圈才可能讓放寬搜尋無限延伸；含正權重弧的迴圈每繞一圈 lo 至少增加最小正權重。
+    """
+    ch = path_chain(L)
+    nodes = [P.src] + [x.c.v for x in ch]          # nodes[k]：第 k 跳的終點（k = 0 為來源）
+    last, out = {}, set()
+    for k, n in enumerate(nodes):
+        if n in last:
+            i = last[n]
+            # 第 i 次造訪到第 k 次造訪之間的弧：ch[m-1] → ch[m]，m = max(i, 1) .. k-1
+            if all(ch[m - 1].c.d + lag(P, ch[m - 1].c, ch[m].c) == 0 for m in range(max(i, 1), k)):
+                out.add(n)
+        last[n] = k
+    return out
+
+
 def path_nodes(P, L):
     """Label L 這條路徑已經過的節點：來源，加上每一跳的終點。"""
     nodes = {P.src}
@@ -214,7 +286,7 @@ def path_nodes(P, L):
 
 
 def search(P, theta=None):
-    """Algorithm 2。回傳到目的地的 Label，找不到回傳 None。
+    """Algorithm 2。回傳到目的地的 Label，找不到回傳 None；取出的 Label 重複經過節點時回傳 Repeat（方案 C）。
 
     theta：要求不重複經過的節點集合；None 代表全部節點（路徑完全不重複經過節點）。
     去重 reached 以（連線，已經過且屬於 theta 的節點）為單位：同一連線上，
@@ -249,6 +321,13 @@ def search(P, theta=None):
         insert(c, parts, None)
     while Q:
         _, _, L1 = heapq.heappop(Q)
+        seq = path_seq(P, L1)
+        if len(seq) != len(set(seq)):    # 方案 C：重複經過節點，交給 plan 加入 θ 重搜
+            if REPEAT_RULE == "C":
+                return Repeat(frozenset(n for n in seq if seq.count(n) > 1))
+            zero = zero_weight_repeats(P, L1)
+            if zero:                     # 方案 C2：只在零權重迴圈中斷
+                return Repeat(frozenset(zero))
         if is_dst(P, L1.c.v):
             return L1
         visited = track(path_nodes(P, L1))
@@ -287,12 +366,19 @@ def plan(P):
        找到的最早到達不會比原問題晚。
     2. 找到的路徑若沒有重複節點，它在原問題也可行，因此就是原問題的最早到達。
     3. 否則把重複的節點加入 theta 再搜尋。theta 最多加到全部節點，即完整的原問題。
+    4. 方案 C（2026-12-15）：search 一取出重複經過節點的 Label 就中斷並回傳 Repeat，
+       不等到目的地。每輪只延伸不重複的路徑，所以每輪有限；θ 每次嚴格增大，所以總輪數有限。
     """
     theta = set()
     while True:
         goal = search(P, frozenset(theta))
         if goal is None:
             return None
+        if isinstance(goal, Repeat):      # 方案 C：本輪中斷，重複節點加入 θ 重搜
+            new = set(goal.nodes) - theta
+            assert new, "Repeat 節點應不在 θ 中"
+            theta |= new
+            continue
         sch = backtrack(P, goal)
         nodes = [P.src] + [c.v for c, _ in sch]
         dup = {n for n in nodes if nodes.count(n) > 1}

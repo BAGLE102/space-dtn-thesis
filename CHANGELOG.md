@@ -1,5 +1,26 @@
 # 更新紀錄
 
+## 2026-12-15（主程式改用新 Buffer 判定與方案 C）
+
+**程式**
+- 新增 `src/experiments/dtn_validation/dtn/infeasible.py`：來源與前一跳受 hi₁ 限制的中繼用單一上界 s_max ＝ min(轉折點上界, z₁)，z₁ ＝ inf{t : P(t) > M}；前一跳不受限的中繼用不可行區間法。無窮以 None 表示，沒有 BIG 時間上限。
+- `ours.py`：`source_filter`、`buffer_filter`（cut-through）改呼叫新方法；切點法改名 `source_filter_cut`、`buffer_filter_cut` 保留作驗證對照；store-and-forward 與目的地仍用切點法。
+- `ours.py`：搜尋加入方案 C（取出重複經過節點的 Label 即回傳 `Repeat`，`plan` 加入 θ 重搜），修正零延遲等速迴圈下 SEARCH 可能不終止的問題。另加候選規則 `REPEAT_RULE = "C2"`（只在零權重迴圈中斷），預設仍為 "C"。
+- 新方法以背景合法（O ≤ M）為前提：相關時間窗內背景超過 M 時（例如 11 月的人工背景測試，`topology.small_case` 預設 legal=False），`source_filter`、`buffer_filter` 退回切點法，保持原行為。未加此退回時，`tests/test_dssr_and_free_nodes.py` 有 32 項失敗（例：seed 86，新來源判定把這一包離開後的背景超量也當成限制而誤拒）；加入後 `tests/` 全部 87 項通過。
+- 核對與計時腳本改以 `*_cut` 明確指定舊方法；`counterexamples/zero_delay_loop.py` 改為示範新程式正確拒絕。新增回歸腳本 `check_main_validation.py`、`check_main_random_topology.py`、`check_main_ring_road.py`、`check_edge_main.py`。
+
+**核對（結果全部與既有結果相同）**
+- 驗證情境 3,000 個、5,961 包（方案 C 與 C2 各一次）：每次來源、中繼判定新舊逐次相同；到達時間與舊程式全同；對格點 oracle 較晚 0、漏解 0；回放失敗 0。
+- 隨機拓樸 random_20n／40n、M = 3／30 MB、seed 1～3、各 300 包，C2：12 組到達時間全部與 12/9 結果相同（20 節點另逐次比對新舊判定，全同）。方案 C 有 2 組各差 1～2 包：同一背景下逐包比較，方案 C 與舊 DSSR 的到達時間全同，只有一包選了同時送達的另一組出發時間，後續背景因此不同。
+- Ring Road 15 組（C2，等同方案 C）：到達時間全部與 12/9 結果相同；每次判定新舊逐次相同。
+- 邊界案例（構造＋2,806 個邊界隨機）逐點約 254 萬點，主程式版本 0 錯。
+
+**速度（同一環境、單核、不含逐次比對）**
+- random_20n、M = 3、seed 1：舊 DSSR 17.0 秒、方案 C 74.8 秒、C2 17.6 秒。
+- Ring Road、3 MB、175 包、seed 1：舊 DSSR 19.5 秒、C2（＝方案 C）49.7 秒。Ring Road 所有弧權重為 0，C2 不會比 C 快；附錄 D 已證明此設定不中斷也會終止。
+
+**文件**：方法說明（claude.ai 與 `docs/method_description_20261214.md`）更新 4.5（依單調性分類、來源與受限中繼的單一上界）、4.7、4.10、4.11、5.6、5.9、5.10、新增 5.11、6.1、6.3、7.1、7.2 與流程圖；新增 `docs/review/scheme_C2_zero_weight_interrupt_20261215.md`；更新 `docs/current_research_state_v01.md`、交接 prompt。
+
 ## 2026-12-14（命題 5.9 審閱稿）
 
 - 新增 [命題 5.9 v1.1](docs/proposition_5_9_20261214_v1.1.md)，區分現行 SEARCH 的條件式保證與候選方案 C。含反例及 Ring Road 設定分析。僅更新文件，未修改演算法。

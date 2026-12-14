@@ -1,6 +1,6 @@
 # Current Research State v01
 
-更新日期：2026-12-07。使用者確認採用 **2026-11-23 的研究模型**作為現行基準。此索引只釐清文件權威性與已知驗證狀態，不修改模型、演算法、實驗結果或檔名。
+更新日期：2026-12-15（主程式改用新 Buffer 判定與方案 C，見文末〈2026-12-15 更新〉）；以下原文為 2026-12-07。使用者確認採用 **2026-11-23 的研究模型**作為現行基準。此索引只釐清文件權威性與已知驗證狀態，不修改模型、演算法、實驗結果或檔名。
 
 ## Canonical files
 
@@ -36,3 +36,10 @@
 - 12/02 Buffer 說明中的開區段／切點端點規則尚待驗證。發現同模型反例時，依 AGENTS.md 停止後續效能比較並保存案例。
 - 主模式（cut-through）、hot spot Buffer 無上限、送到任一 hot spot 即算送達，均於 2026-12-07 決定。
 - 11/24 伺服器驗證結果是指定設定下的測試證據；不宣稱一般正確性、連續時間最優或多包聯合最優。
+
+
+## 2026-12-15 更新
+
+- 主程式 `ours.py`：cut-through 下的來源與中繼 Buffer 判定改用 `dtn/infeasible.py`（來源與前一跳受限的中繼：單一上界 s_max；前一跳不受限的中繼：不可行區間法）。切點法保留為 `source_filter_cut`、`buffer_filter_cut`。
+- 搜尋加入方案 C（取出重複經過節點的 Label 即中斷、加入 θ 重搜），修正零延遲等速迴圈下 SEARCH 可能不終止的問題；`REPEAT_RULE = "C2"` 為只在零權重迴圈中斷的候選規則（較快，待審閱）。
+- 方法全文：[method_description_20261214.md](method_description_20261214.md)；命題 5.9 正式證明稿：[proposition_5_9_20261214_v1.1.md](proposition_5_9_20261214_v1.1.md)；C2：[review/scheme_C2_zero_weight_interrupt_20261215.md](review/scheme_C2_zero_weight_interrupt_20261215.md)。

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fractions import Fraction as Fr
 from dtn.model import Contact, Curve, Problem, lag
-from dtn.ours import Label, buffer_filter, candidate_range
+from dtn.ours import Label, buffer_filter_cut as buffer_filter, candidate_range  # 對照組：切點法
 from dtn.validate import relay_ok
 from smart3 import smart_filter3 as smart_filter2  # 不可行區間法（視窗版）
 
