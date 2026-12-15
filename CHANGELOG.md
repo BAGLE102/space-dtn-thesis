@@ -2,6 +2,7 @@
 
 ## 2026-12-15（演算法教學版簡報 v1.0）
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.7.pptx`（腳本 `build_v2_7.js`）：4-3 右圖標上左邊式子的符號——z_lo、z_hi、x、h、O(x)、Q_max、s、s＋u_P、s＋u_R；數線各段標 ①②③。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.6.pptx`（腳本 `build_v2_6.js`）：4-3 左側改成通用式——三角形 (s＋u_L,0)(s＋u_P,Q_max)(s＋u_R,0)；頂點：z_lo − u_P ＜ s ＜ z_hi − u_P；轉折點 x：x − u_R ＋ (h/Q_max)(u_R − u_P) ＜ s ＜ x − u_L − (h/Q_max)(u_P − u_L)，h ＝ M − O(x)；整數例子只留在右側圖。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.5.pptx`（腳本 `build_v2_5.js`）：4-2、4-3 改用整數例子（封包 8、進 2 出 1、Q_max 4、上限 20、危險時段 11～17）；4-3 每個檢查點解一個不等式得到不能用的出發時間（頂點 7～13、轉折點 12 秒 6～10、16 秒 10～14），合併刪掉 6～14，並以 s＝7 示範「頂點沒事、轉折點爆」。已逐點暴力驗證不可行範圍為 (6, 14)。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.4.pptx`（腳本 `build_v2_4.js`）：步驟 7 的「∉ H」改成白話「抵達的節點不是 hot spot」。
