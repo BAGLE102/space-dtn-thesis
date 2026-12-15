@@ -2,6 +2,7 @@
 
 ## 2026-12-15（演算法教學版簡報 v1.0）
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.11.pptx`（腳本 `build_v2_11.js`）：4-2 交點式的 O_a、O_b（標楷體下看起來像 0_a、0_b）改寫成 O(t_a)、O(t_b)，並說明是這一段兩端的背景佔用；式子拆兩行、例子拆四行避免換行。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.10.pptx`（腳本 `build_v2_10.js`）：4-2 左側補上 z_lo、z_hi 的通用算式：背景段 (t_a, O_a)→(t_b, O_b) 穿過 M − Q_max 時，交點 ＝ t_a ＋ (M − Q_max − O_a) ÷ (O_b − O_a) × (t_b − t_a)；往上穿過為 z_lo、往下為 z_hi；右側例子改為代入此式。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.9.pptx`（腳本 `build_v2_9.js`）：4-2 定義危險時段 (z_lo, z_hi)＝O(t) 與 M − Q_max 的交點，圖上標 z_lo ＝ 11、z_hi ＝ 17 並附直線方程式解法；說明 z_lo、z_hi 給 4-3 頂點檢查用，背景轉折點只看在不在危險時段裡。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.8.pptx`（腳本 `build_v2_8.js`＋`example_block_v2_8.js`）：在步驟 10 之後、待決問題之前加入 14 頁範例，照 10 個步驟走完來源、A、B、H 例子（L1～L4、A 的 4-1～4-3 解不等式得 [2,5]、4-4 s_max ＝ 6、回推 1／2 秒、7 秒抵達、寫入預約與佔用）。
