@@ -1,5 +1,14 @@
 # 更新紀錄
 
+## 2026-12-15（上午，採標準 DSSR；演算法提案簡報）
+
+- 使用者決定：不重複經過節點採標準 DSSR（回推後才檢查重複），終止性改以模型假設「所有 contact 傳播延遲 d ≥ d_min > 0」保證（命題 5.7：每跳 key 至少增加 d_min；SPPRC 資源嚴格遞增前提，Irnich & Desaulniers 2005）。
+- `ours.py`：新增 `REPEAT_RULE = "OLD"` 並設為預設；"C"、"C2" 保留為選項。`check_main_*.py` 的 RULE 預設改為 OLD。`counterexamples/zero_delay_loop.py`（d = 0）改為明確使用方案 C。
+- 核對：`tests/` 87 項通過；`check_main_validation.py`（RULE=OLD）5,961 包到達時間與既有結果全同、對 oracle 較晚 0、漏解 0、回放失敗 0；來源 12,475 次、中繼 10,181 次判定新舊逐次相同。
+- 注意：Ring Road 原檔傳播延遲為 0，不符合 d > 0 假設；正式實驗前需改用真實傳播延遲（待與指導教授確認算法）。
+- 文件：`docs/method_description_20261214.md` 改為標準 DSSR（4.1、4.7、4.10、4.11、5.10、5.11、7.1）；claude.ai 版尚未同步。
+- 簡報：`output/presentations/演算法提案_v1.0.pptx`（開會用，29 頁：問題定義、演算法架構、Buffer 判定、DSSR 與性質、實驗規劃），產生程式 `src/presentations/algo_proposal/build_v1_0.js`。
+
 ## 2026-12-15（主程式改用新 Buffer 判定與方案 C）
 
 **程式**

@@ -43,3 +43,8 @@
 - 主程式 `ours.py`：cut-through 下的來源與中繼 Buffer 判定改用 `dtn/infeasible.py`（來源與前一跳受限的中繼：單一上界 s_max；前一跳不受限的中繼：不可行區間法）。切點法保留為 `source_filter_cut`、`buffer_filter_cut`。
 - 搜尋加入方案 C（取出重複經過節點的 Label 即中斷、加入 θ 重搜），修正零延遲等速迴圈下 SEARCH 可能不終止的問題；`REPEAT_RULE = "C2"` 為只在零權重迴圈中斷的候選規則（較快，待審閱）。
 - 方法全文：[method_description_20261214.md](method_description_20261214.md)；命題 5.9 正式證明稿：[proposition_5_9_20261214_v1.1.md](proposition_5_9_20261214_v1.1.md)；C2：[review/scheme_C2_zero_weight_interrupt_20261215.md](review/scheme_C2_zero_weight_interrupt_20261215.md)。
+
+## 2026-12-15 上午更新：採標準 DSSR
+
+- 使用者決定採標準 DSSR（回推後才檢查重複），終止性依模型假設 d ≥ d_min > 0；主程式預設 `REPEAT_RULE = "OLD"`，方案 C／C2 為 d = 0 時的選項。
+- Ring Road 原檔傳播延遲為 0，正式實驗前需改為真實值。

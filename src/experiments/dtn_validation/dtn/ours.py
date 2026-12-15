@@ -6,8 +6,9 @@ P.ct=False：store-and-forward（收完才送）；P.ct=True：cut-through（邊
 - Buffer 判定換成新方法（dtn/infeasible.py）：來源與前一跳受限的中繼用單一上界 s_max，
   前一跳不受限的中繼用不可行區間法；store-and-forward 與目的地仍用切點法。
   切點法保留為 source_filter_cut、buffer_filter_cut，供驗證對照。
-- 搜尋加入方案 C：取出的 Label 路徑若重複經過節點，立即回傳 Repeat，plan 把這些節點加入 θ 重搜。
-  保證每一輪搜尋終止（零傳播延遲迴圈也成立），見 docs/proposition_5_9_20261214_v1.1.md 附錄 C。
+- 方案 C／C2 保留為選項（REPEAT_RULE）。預設採舊版 DSSR（"OLD"），終止性依假設 d ≥ d_min > 0：
+  每跳排序值至少增加 d_min（SPPRC 資源嚴格遞增前提，Irnich & Desaulniers 2005）。
+  d = 0 的反例見 counterexamples/zero_delay_loop.py，需改用 "C"。
 """
 import heapq
 from collections import namedtuple
@@ -18,8 +19,11 @@ from . import infeasible
 
 Label = namedtuple("Label", "c lo hi pred")
 Repeat = namedtuple("Repeat", "nodes")       # 方案 C：取出的 Label 重複經過這些節點
-# 重複經過節點時的處理："C"（預設）＝取出就中斷重搜；"C2"＝只在重複段全為零權重弧時中斷
-REPEAT_RULE = "C"
+# 重複經過節點時的處理：
+#   "OLD"（預設，2026-12-15 使用者決定）＝標準 DSSR，抵達目的地後才檢查重複；
+#        終止性依模型假設「所有 contact 傳播延遲 d ≥ d_min > 0」。
+#   "C"＝取出就中斷重搜；"C2"＝只在重複段全為零權重弧時中斷（d=0 的情境才需要）。
+REPEAT_RULE = "OLD"
 
 
 def subtract_open(parts, x, y):
@@ -321,8 +325,8 @@ def search(P, theta=None):
         insert(c, parts, None)
     while Q:
         _, _, L1 = heapq.heappop(Q)
-        seq = path_seq(P, L1)
-        if len(seq) != len(set(seq)):    # 方案 C：重複經過節點，交給 plan 加入 θ 重搜
+        seq = path_seq(P, L1) if REPEAT_RULE != "OLD" else ()
+        if REPEAT_RULE != "OLD" and len(seq) != len(set(seq)):    # 方案 C／C2
             if REPEAT_RULE == "C":
                 return Repeat(frozenset(n for n in seq if seq.count(n) > 1))
             zero = zero_weight_repeats(P, L1)

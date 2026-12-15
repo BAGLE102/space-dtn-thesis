@@ -3,7 +3,7 @@ import os, sys, json, time
 DV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dtn_validation")
 sys.path.insert(0, DV)
 import dtn.ours as ours
-ours.REPEAT_RULE = os.environ.get("RULE", "C")
+ours.REPEAT_RULE = os.environ.get("RULE", "OLD")
 from dtn import topology, validate as V
 from dtn.model import arrival
 cmp = dict(src_calls=0, src_diff=0, relay_calls=0, relay_diff=0)

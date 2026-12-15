@@ -5,7 +5,7 @@ RI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DV)
 from fractions import Fraction as Fr
 import dtn.ours as ours
-ours.REPEAT_RULE = os.environ.get("RULE", "C")
+ours.REPEAT_RULE = os.environ.get("RULE", "OLD")
 from dtn import topology, validate as V
 from dtn.model import Problem, arrival
 topo, N, M, seed = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4])
