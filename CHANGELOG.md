@@ -2,6 +2,7 @@
 
 ## 2026-12-15（演算法教學版簡報 v1.0）
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v1.5.pptx`（腳本 `build_v1_5.js`）：依使用者要求全份拿掉標題下的副標、文字不加框（流程圖節點保留框）；第 12 頁改成「6 秒開始送 vs 7 秒開始送」兩張堆疊圖；第 6、10、11、16 頁把原副標的重點移回內文。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v1.4.pptx`（腳本 `build_v1_4.js`）：依外部審閱修訂——封面填報告人；第 8 頁標明來源 → A → H、補 16 ＝ 20 − τ；第 9 頁改以「這一跳從哪裡出發」分流，hot spot 改為終點不檢查的備註；第 13 頁補 s_max ＝ 6 的算法。審閱稱 s_max 應為 5 不成立（第 8 秒只收到 2，不是 4），保留 6。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v1.3.pptx`（17 頁＋1 頁備用，腳本 `src/presentations/meeting_1216/build_v1_3.js`）：改以演算法設計為主軸——問題、符號、限制、導航式想法、label 與記一段時間的理由、5 步驟、算能送的時間、buffer 判定分流、Q_max 兩種情況、三角形、等待與來源 s_max、中繼 A 完整例子、label 去重、DSSR、回推與更新、6 個待決問題；12/9 澄清移到備用頁。每頁附逐字講稿。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v1.2.pptx`（10 頁，腳本 `src/presentations/meeting_1216/build_v1_2.js`）：依使用者指定順序——封面、釐清 12/9 r₂ 誤會、問題定義與符號表、5 個限制條件、演算法 5 步驟（明列建立 label）、Q_max 兩種情況分開列式（不合併 min/max）、要等待與來源的 s_max、Label 去重與 DSSR 區分、回推與資源更新、6 個待決問題；每頁附逐字講稿。
