@@ -2,6 +2,7 @@
 
 ## 2026-12-15（演算法教學版簡報 v1.0）
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.9.pptx`（腳本 `build_v2_9.js`）：4-2 定義危險時段 (z_lo, z_hi)＝O(t) 與 M − Q_max 的交點，圖上標 z_lo ＝ 11、z_hi ＝ 17 並附直線方程式解法；說明 z_lo、z_hi 給 4-3 頂點檢查用，背景轉折點只看在不在危險時段裡。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.8.pptx`（腳本 `build_v2_8.js`＋`example_block_v2_8.js`）：在步驟 10 之後、待決問題之前加入 14 頁範例，照 10 個步驟走完來源、A、B、H 例子（L1～L4、A 的 4-1～4-3 解不等式得 [2,5]、4-4 s_max ＝ 6、回推 1／2 秒、7 秒抵達、寫入預約與佔用）。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.7.pptx`（腳本 `build_v2_7.js`）：4-3 右圖標上左邊式子的符號——z_lo、z_hi、x、h、O(x)、Q_max、s、s＋u_P、s＋u_R；數線各段標 ①②③。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.6.pptx`（腳本 `build_v2_6.js`）：4-3 左側改成通用式——三角形 (s＋u_L,0)(s＋u_P,Q_max)(s＋u_R,0)；頂點：z_lo − u_P ＜ s ＜ z_hi − u_P；轉折點 x：x − u_R ＋ (h/Q_max)(u_R − u_P) ＜ s ＜ x − u_L − (h/Q_max)(u_P − u_L)，h ＝ M − O(x)；整數例子只留在右側圖。
