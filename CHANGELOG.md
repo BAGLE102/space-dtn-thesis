@@ -2,6 +2,7 @@
 
 ## 2026-12-15（演算法教學版簡報 v1.0）
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v1.2.pptx`（10 頁，腳本 `src/presentations/meeting_1216/build_v1_2.js`）：依使用者指定順序——封面、釐清 12/9 r₂ 誤會、問題定義與符號表、5 個限制條件、演算法 5 步驟（明列建立 label）、Q_max 兩種情況分開列式（不合併 min/max）、要等待與來源的 s_max、Label 去重與 DSSR 區分、回推與資源更新、6 個待決問題；每頁附逐字講稿。
 - 新增 `output/presentations/演算法教學_v1.0.pptx`（93 頁，自學用）：六章（問題定義、Label 與搜尋、Buffer 判定、DSSR 與終止、為什麼是對的、總複習），每個概念依「為什麼需要 → 直覺 → 推導 → 例子 → 小結」；新增推導頁（因果條件三頁、a* 兩頁、單一上界與 z₁、三角形三種情況、相似三角形、只有兩個來源、d = 0 不終止的直覺、5.1／5.8／5.9 證明想法）與例子逐步四頁。
 - 每章 2–3 題練習與答案；數值題以 `src/presentations/algo_illustrated/examples/exercises.py` 驗證（因果條件 12 秒、三角形高 2 MB、來源 s_max = 7、異質速率中繼不可行 (9, 21)）。
 
