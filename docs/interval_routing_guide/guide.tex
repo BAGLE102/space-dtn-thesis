@@ -1,0 +1,1075 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=25mm,headheight=17pt]{geometry}
+\usepackage{fontspec,xeCJK,amsmath,amssymb,tikz,hyperref}
+\setmainfont{Times New Roman}
+\setCJKmainfont[AutoFakeBold=2]{DFKai-SB}
+\setCJKmonofont{DFKai-SB}
+\setlength{\emergencystretch}{2em}
+\definecolor{sea}{HTML}{006C67}
+\definecolor{ink}{HTML}{16344B}
+\definecolor{rust}{HTML}{A3442A}
+\hypersetup{colorlinks=true,linkcolor=sea,pdftitle={逐包區間 Label 路由：模型、推導與執行範例}}
+\newcommand{\toprule}{\hline}\newcommand{\midrule}{\hline}\newcommand{\bottomrule}{\hline}
+\makeatletter
+\def\ps@guide{\def\@oddhead{\small\color{sea}Space DTN\quad 逐包區間 Label 路由\hfil\unit}\def\@oddfoot{\small 研究方法審閱稿\hfil\thepage}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{guide}
+\newcommand{\unit}{導讀}
+\newcommand{\ch}[2]{\clearpage\renewcommand{\unit}{第 #1 章\quad #2}\phantomsection\addcontentsline{toc}{section}{第 #1 章　#2}}
+\newcommand{\pg}[2]{\clearpage\noindent{\color{sea}\large\bfseries #1}\par{\color{ink}\fontsize{21}{28}\selectfont\bfseries #2\par}\vspace{3mm}}
+\newcommand{\sub}[1]{\par\medskip{\color{sea}\large\bfseries #1\par}\nopagebreak}
+\newcommand{\life}[1]{\par\medskip{\color{sea}\bfseries 轉運站例子}\quad #1\par}
+\newcommand{\why}[1]{\par\medskip{\color{rust}\bfseries 怎麼讀}\quad #1\par}
+\newcommand{\ans}[1]{\par\medskip{\color{sea}\bfseries #1\par}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\lo}{\mathrm{lo}}\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\key}{\operatorname{key}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\src}{\mathrm{src}}
+\newcommand{\pred}{\mathrm{pred}}
+\newcommand{\qmax}{Q_{\max}}
+\newcommand{\sm}{s_{\max}}
+\newcommand{\dd}{\Delta}
+\newcommand{\tbl}[2]{\begin{center}\begin{tabular}{#1}\toprule #2\\\bottomrule\end{tabular}\end{center}}
+\newenvironment{algo}{\par\begingroup\small\ttfamily\begin{tabbing}xx\=xx\=xx\=xx\=xx\=xx\=xx\=\kill}{\end{tabbing}\endgroup}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\linespread{1.23}\renewcommand{\arraystretch}{1.16}
+\raggedbottom\allowdisplaybreaks
+\begin{document}
+\thispagestyle{empty}
+{\large\color{sea}國立中正大學　通訊工程研究所\hfill Space DTN}
+\vspace*{23mm}
+
+{\fontsize{29}{37}\selectfont\color{ink}\bfseries 逐包區間 Label 路由\par}
+{\LARGE 在傳輸預約與節點容量限制下求最早送達\par}
+\vspace{8mm}
+\begin{center}
+\begin{tikzpicture}[x=1.25cm,y=.8cm]
+\draw[->] (0,0)--(10,0) node[right] {$t$};
+\draw[->] (0,0)--(0,4.9) node[above] {占用量};
+\fill[sea!16] (1,0)--(4,4)--(7,0)--cycle;
+\draw[sea,very thick] (1,0)--(4,4)--(7,0);
+\draw[rust,dashed,thick] (3,0)--(6,4)--(9,0);
+\draw[->,thick] (4.2,4.2)--(5.8,4.2);
+\node at (5,4.7) {延後出發};
+\foreach \x/\v in {1/s,3/{s'},7/{s+\tau},9/{s'+\tau}} \node[below] at (\x,0) {$\v$};
+\end{tikzpicture}
+\end{center}
+\vspace{6mm}
+{\large\color{sea}為什麼要保留一段出發時間？}
+
+一批貨提早送到轉運站，可能剛好碰上倉庫滿載。若下一班車還沒開，晚一點送到，反而能趕上同一班車。本文把這個選擇寫成區間，推導如何刪去不合容量限制的出發時間。
+
+\vfill
+研究方法審閱稿 \hfill 2026 年 12 月 21 日
+
+\clearpage
+\renewcommand{\contentsname}{閱讀順序}
+\tableofcontents
+\sub{第一次閱讀}
+先看第二章的轉運案例，再依第五章的佇列順序走一次。若想知道為什麼第 5 秒可以出發、第 6 秒卻不行，回到第四章對照下降邊的交點與背景跳變。
+\sub{審閱數學論證}
+第四章推導局部篩選。第六章處理另一個問題：局部留下的時間，能否接成同一條完整排程？其中的條件式論證供審閱，尚未完成獨立形式驗證。
+\sub{版本範圍}
+以 2026 年 11 月 23 日逐包連續時間模型為基礎，採 12 月 15 日提案的邊收邊送、任一 hot spot 交付、目的地容量無上限與標準 DSSR。以下所有數值圖例都以秒、MB、MB/s 為單位。第五章說明哪些資料沿用簡報，哪些是新增教學案例。
+
+\ch{1}{問題定義}
+\pg{1.1}{一個 bundle 的最早送達時間}
+給定網路與已接受的傳輸排程，現在有一包資料等待傳送。規劃者可以同時選擇路徑及各跳的出發時間。只要其中一個指定接收站收完整包，就完成這次任務。
+\sub{輸入}
+令 $N$ 為節點集合，$C$ 為已知的 Contact Plan，$H\subseteq N$ 為可交付的 hot spot 集合。當前需求寫成
+\[
+ b=(\src,g,S,T),\qquad \src\notin H,\quad S>0,\quad g\le T.
+\]
+$g$ 是產生時刻，$S$ 是整包大小，$T$ 是絕對期限。各條連線已有預約集合 $F_c$，各節點有背景占用 $O_n(t)$。兩者在本包搜尋期間都保持不變。
+\sub{輸出}
+若有可行解，輸出
+\[
+ P=(c_1,\ldots,c_k),\qquad \boldsymbol{s}=(s_1,\ldots,s_k).
+\]
+$c_i$ 表示第 $i$ 跳使用的連線，$s_i$ 表示第一個位元開始送出的時刻。沒有可行解時拒絕本包，保留原背景。
+\sub{目標}
+以 $\mathcal F_b$ 表示滿足本章全部限制的排程集合。若集合非空，
+\[
+ A^\star=\min_{(P,\boldsymbol s)\in\mathcal F_b}
+       \bigl(s_k+S/r_{c_k}+d_{c_k}\bigr).
+\]
+\why{最後一跳開始傳送後，還要把整包送完，再等最後一個位元傳到對端。若第 2 秒開始，傳輸需 4 秒，傳播需 1 秒，送達時間就是第 7 秒。}
+
+\pg{1.2}{一條 contact 能否容納整包？}
+一條有向連線由下列資料描述。相同起終點在不同時段出現時，仍各有獨立的識別碼。
+\[
+ c=(u_c,v_c,a_c,b_c,r_c,d_c),\qquad \tau_c=S/r_c .
+\]
+\tbl{ll}{$u_c,v_c$ & 傳送端、接收端\\
+$a_c,b_c$ & 開始可用與結束可用的時刻\\
+$r_c>0$ & 固定傳輸速率，單位 MB/s\\
+$d_c>0$ & 固定單向傳播延遲，單位秒\\
+$\tau_c$ & 送完本包需要的連續時間}
+\sub{傳輸不能中斷}
+若在 $s$ 出發，傳輸區間為 $[s,s+\tau_c)$，須同時滿足
+\[
+ a_c\le s,\quad s+\tau_c\le b_c,\quad
+ [s,s+\tau_c)\cap\bigcup_{I\in F_c}I=\varnothing .
+\]
+本模型每次使用整條 contact 的速率。同一條 contact 不接受重疊預約。不同 contact 若共用實體設備，額外的硬體互斥須另行建模。
+\begin{center}
+\begin{tikzpicture}[x=.83cm,y=.9cm]
+\fill[sea!16] (0,0) rectangle (4,1);
+\fill[rust!20] (4,0) rectangle (6,1);
+\fill[sea!16] (6,0) rectangle (10,1);
+\draw (0,0) rectangle (10,1);
+\foreach \x in {0,4,6,10}{\draw (\x,0)--(\x,1);\node[below] at (\x,0) {\x};}
+\node at (2,.5) {空 4 秒};\node at (5,.5) {預約};\node at (8,.5) {空 4 秒};
+\node[right] at (10,0) {秒};
+\end{tikzpicture}
+\end{center}
+\life{輸送帶合計空了 8 秒，但每次最多空 4 秒。若整批貨必須連續使用 5 秒，即使時間總量足夠，仍排不進去。}
+
+\pg{1.3}{哪些排程算可行？}
+以下用 $r_i,d_i,\tau_i$ 簡寫 $r_{c_i},d_{c_i},\tau_{c_i}$。令 $n_0=\src$、$n_i=v_{c_i}$。一個可行排程同時滿足四組限制。
+\sub{路徑與交付}
+\[
+ u_{c_i}=n_{i-1},\quad n_k\in H,\quad
+ n_i\notin H\ (i<k),\quad |\{n_0,\ldots,n_k\}|=k+1 .
+\]
+整包沿同一條路徑傳送，不能分流。抵達任一目的地便停止，整條路徑不得重複經過節點。
+\sub{時間與預約}
+\[
+ s_1\ge g,\qquad s_k+\tau_k+d_k\le T .
+\]
+每一跳均須通過上一節的開放時段與預約檢查。
+\sub{邊收邊送（cut-through）}
+令 $h_i=s_i+d_i$ 為開始接收的時刻，$E_i=h_i+\tau_i$ 為收完時刻。相鄰兩跳須滿足
+\[
+ s_{i+1}\ge h_i+\max(0,\tau_i-\tau_{i+1}).
+\]
+第四章由「累計送出不超過累計接收」推導此式。若改成收完才轉送，限制則為 $s_{i+1}\ge E_i$。
+\sub{節點容量}
+\[
+ 0\le O_n(t)+q_n(t)\le M,\qquad n\in N\setminus H,\quad\forall t.
+\]
+$q_n(t)$ 是本包占用。假設原背景合法，接收增加占用，送出立即釋放。交付站容量無上限。來源在 $g$ 必須能一次容納整包。
+\why{期限包含傳播時間。若傳送端在關閉前已送完，最後一個位元仍可在連線關閉後抵達。}
+
+\ch{2}{演算法設計概念}
+\pg{2.1}{最早抵達中繼，為何可能趕不上下一跳？}
+考慮容量為 10 MB 的轉運站。一包 5 MB 的資料要在第 10 秒轉送。背景在 $[5,8)$ 占用 8 MB，其餘為零。假設上游有兩種可行的接收安排。
+\tbl{lccc}{方案 & 接收時段 & 第 6 秒本包 & 第 6 秒合計\\\midrule
+甲 & $[4,5]$ & 5 & $8+5=13$\\
+乙 & $[9,10]$ & 0 & $8+0=8$}
+\begin{center}
+\begin{tikzpicture}[x=.84cm,y=.27cm]
+\draw[->] (0,0)--(12,0) node[right] {$t$};
+\draw[->] (0,0)--(0,15) node[above] {MB};
+\draw[dashed] (0,10)--(11,10) node[right] {$M$};
+\draw[rust,very thick] (0,0)--(4,0)--(5,5)--(5,13)--(8,13)--(8,5)--(10,5);
+\draw[sea,very thick] (0,0)--(5,0)--(5,8)--(8,8)--(8,0)--(9,0)--(10,5);
+\foreach \x in {4,5,6,8,9,10}\node[below] at (\x,0) {\x};
+\node[rust] at (6.5,14.3) {甲};\node[sea] at (6.5,6.5) {乙};
+\foreach \y in {5,8,10,13}\node[left] at (0,\y) {\y};
+\end{tikzpicture}
+
+{\small 兩條線均為總占用，畫到下一跳開始為止。垂直線表示背景跳變。}
+\end{center}
+甲雖然先收完，卻在第 5 秒遇到背景上升。乙避開這段壅塞，仍可在第 10 秒送出。若只保留甲，搜尋便無從選擇乙。
+\life{兩批貨都趕得上下午三點的車。上午送到的貨必須占用午間已經訂滿的倉位，下午才送到的貨則可以直接轉車。}
+
+\pg{2.2}{區間保留了哪些選擇？}
+假設一條 contact 的可行出發時間集合為
+\[
+ D=[2,7]\cup[13,16].
+\]
+兩段各建一個 Label。區間內的時間都可以選，但不同時間可能需要不同的上一跳排程。搜尋暫時保留這些選擇，直到下一跳提出具體的銜接需求。
+\sub{先固定下一跳，再往回看}
+下一跳若在第 10 秒出發，上游可能第 3 秒或第 6 秒都來得及。對同一個出發時間，較晚送入的方案在任一時刻累積接收量較小或相同。因此先檢查趕得上的最晚方案即可。
+\[
+ \text{固定送出曲線}\quad\Longrightarrow\quad
+ \text{累積接收越少，當下暫存量越小。}
+\]
+\sub{何時需要記住走過哪些節點？}
+兩條前綴在同一 contact、同一時間匯合。第一條已經過 A，第二條經過 B。若後面只能接往 A，且 A 不准重訪，只有第二條能繼續。相同時刻可能代表不同的後續選擇。
+\life{司機到達同一轉運站的時間相同，但其中一位今天已去過 A 倉。若規定同一趟不能再進 A 倉，兩位司機就不能直接互換。}
+\ans{區間記錄何時能走，受限節點集合記錄接下來還能去哪裡。}
+
+\pg{2.3}{一包資料從搜尋到寫入}
+先放寬不重訪限制，找到候選排程後再補上實際需要的限制。這個外層程序稱為 Decremental State Space Relaxation（DSSR）。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,box/.style={draw=sea,rounded corners=2pt,minimum width=6.2cm,minimum height=.85cm,fill=sea!4},>=stealth]
+\foreach \i/\txt in {0/{讀入本包，令 $\theta=\varnothing$},1/{清空佇列與支配紀錄},2/{建立來源 Label，依 key 搜尋},3/{取出目的地 Label，回推出發時間},4/{檢查是否有重複節點},5/{驗證排程，通過後寫入},6/{處理下一包}}{
+\node[box] (b\i) at (0,-1.36*\i) {\txt};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6}\draw[->] (b\i)--(b\j);
+\draw[->,rust] (b4.east)--(5,-5.44) node[midway,above]{有} --(5,-1.36)--(b1.east);
+\node[rotate=90,rust,fill=white] at (5,-3.4) {把重複節點加入 $\theta$};
+\node[right] at (.1,-6.1) {無};
+\draw[->] (b2.west)--(-5.2,-2.72) node[midway,above] {取空};
+\node[align=center] at (-5.15,-3.3) {拒絕本包};\draw[->] (-5.15,-3.65)--(-5.15,-8.16)--(b6.west);
+\end{tikzpicture}
+\end{center}
+\sub{三種不同結果}
+找到合法路徑才更新資源。佇列取空表示本輪沒有解。若候選通過搜尋卻未通過最終驗證，視為程式或規格不一致，保留錯誤並停止該次作業。
+\why{重搜只改變這一包可走的路徑。先前接受的包不搬動，也不會把未通過的候選寫進網路。}
+
+\ch{3}{資料結構與基本定義}
+\pg{3.1}{預約表與背景折線}
+同一包會用到兩種時間資料。$F_c$ 回答「哪一段時間設備已被使用」，$O_n(t)$ 回答「這個時間倉庫裡有多少貨」。前者量度時間，後者量度資料量。
+\sub{傳輸資源}
+按起點建立出邊索引 $\operatorname{Out}(n)=\{c:u_c=n\}$。各條連線的半開預約可按起始時刻列為
+\[
+ F_c=\{[x_j,y_j)\}_{j=1}^{f_c},\qquad y_j\le x_{j+1}.
+\]
+在 $y_j$ 立即接續傳送合法。新預約通過驗證後才加入。
+\sub{節點資源}
+每個背景轉折點儲存三個量 $(t_j,\ell_j,\rho_j)$，其中 $\ell_j=O(t_j^-)$、$\rho_j=O(t_j^+)$。兩點之間用線性內插：
+\[
+ O(t)=\rho_j+\frac{\ell_{j+1}-\rho_j}{t_{j+1}-t_j}(t-t_j),
+ \quad t_j<t<t_{j+1}.
+\]
+空曲線代表零，首尾向外取常數。跳變處令 $\widehat O(x)=\max\{O(x^-),O(x^+)\}$，配合連續的中繼占用計算。
+\life{第 8 秒入庫 9 MB，第 11 秒整批移走，記成 $(8,0,9)$、$(11,9,0)$。只看第 11 秒搬完以後的空間，會忽略前一瞬間仍有 9 MB 的事實。}
+\why{若本包在該點也跳變，要將左側與左側相加、右側與右側相加。不能直接把兩條曲線各自的最大值加起來。}
+
+\pg{3.2}{用累積流量表示本包占用}
+令 $[z]_0^S=\min(S,\max(0,z))$。速率為 $r$，第一個位元於 $a$ 開始通過時，至 $t$ 已通過的資料量為
+\[
+ B(t;a,r)=[r(t-a)]_0^S=
+ \begin{cases}
+ 0 & t\le a,\\ r(t-a)&a<t<a+S/r,\\ S&t\ge a+S/r .
+ \end{cases}
+\]
+第 $i$ 跳送出量 $D_i(t)=B(t;s_i,r_i)$，接收量 $R_i(t)=B(t;h_i,r_i)$。兩條曲線相差 $d_i$ 秒。
+\sub{三種節點}
+\begin{align*}
+ q_{\src}(t)&=\begin{cases}0&t<g,\\ S-D_1(t)&t\ge g,\end{cases}\\[2pt]
+ q_{n_i}(t)&=R_i(t)-D_{i+1}(t),\quad 1\le i<k,\\[2pt]
+ q_{n_k}(t)&=\begin{cases}R_k(t)&h_k\le t<E_k,\\0&\text{其他時間。}\end{cases}
+\end{align*}
+來源產生時先放入整包。中繼只存已到而未送走的部分。目的地收完即交付，左極限為 $S$，右側為零。此版不對目的地套用容量上限。
+\sub{算一次中繼占用}
+若 $S=4$，從第 2 秒同時以每秒 2 MB 接收、每秒 1 MB 送出，則
+\[
+ q(3)=2-1=1,\quad q(4)=4-2=2,\quad q(5)=4-3=1.
+\]
+\life{用進站總件數扣掉出站總件數，就得到仍在站內的件數。模型把件數改成連續資料量，因此可以在任一時刻計算。}
+
+\pg{3.3}{Label、優先佇列與支配紀錄}
+\[
+ L=(c,[\lo,\hi],\pred),\qquad \key(L)=\lo+\tau_c+d_c.
+\]
+每個 Label 固定最後一條 contact 及前驅。對區間中的每個出發時間，必須有可回推的前綴。它到達的中繼還沒選下一跳，因此該處等待與送出造成的占用留到延伸時檢查。
+\sub{優先佇列}
+使用 $(\key(L),j,L)$ 入列，$j$ 是遞增序號。同一個 key 先取較早入列者。取出目的地 Label 時才決定本輪完成。剛建立目的地 Label 時，佇列中仍可能有更好的路徑。
+\sub{受限狀態}
+令 $\theta$ 為本輪禁止重訪的節點集合，$\mathcal N(L)$ 為前驅鏈經過的節點，含來源與當前端點。定義
+\[
+ V(L)=\mathcal N(L)\cap\theta,\qquad
+ \mathrm{book}[c,V]=\bigcup_{L:\,c(L)=c,\ V(L)=V}I_L.
+\]
+聯集只記錄本輪實際入列的區間。即使某個 Label 已取出，其紀錄仍保留。新一輪搜尋改變 $\theta$，必須清空兩個結構。
+\tbl{lll}{結構 & 保存內容 & 更新時機\\\midrule
+$Q$ & 尚待處理的 Label & 入列、取出\\
+$\mathrm{book}$ & 既有區間覆蓋 & 建立 Label 時\\
+$\theta$ & 不得重訪的節點 & 發現重複路徑時\\
+$F,O$ & 已接受的排程 & 整包驗證通過後}
+\why{前驅用來還原一條路。支配紀錄只回答某個狀態是否已有可替代的前綴，兩者不能互換。}
+
+\ch{4}{演算法詳細流程與推導}
+\pg{步驟 1、2}{建立本輪搜尋，選擇要延伸的連線}
+對當前需求固定已有的預約與背景，令 $\theta=\varnothing$。每次進入搜尋時令優先佇列與支配紀錄為空，插入序號歸零。
+\sub{第一跳怎麼開始？}
+來源在產生時刻必須先容納整包。若來源受限且
+\[
+ O_{\src}(g^+)+S>M,
+\]
+便無法接受。程式先排除 $S>M$，其餘情形由來源篩選判定。對每條 $c\in\operatorname{Out}(\src)$，以 $g$ 為出發下界，執行步驟 3、4、5、6。來源沒有前驅，直接使用步驟 4-4。
+\sub{後續怎麼選？}
+每次從 $Q$ 取出 key 最小的 Label。若佇列為空，本輪無解。若終點屬於 $H$，進入回推。其餘情況考慮
+\[
+ c_2\in\operatorname{Out}(v_{c_1}),\qquad v_{c_2}\notin V(L_1).
+\]
+對每個保留下來的選項重新執行步驟 3 至 6，然後再取下一個 Label。所有 contact 假設起終點相異。
+\sub{小例子}
+兩條出邊最早都在第 0 秒可用。一條傳 2 秒，另一條傳 4 秒，兩者傳播延遲為 1 秒。佇列先取 key 為 3 的 Label，同時保留 key 為 5 的選項。
+\life{先處理最早能把整批貨送到下一站的班次。該站若沒有銜接班次，其他選項仍留在排程表上。}
+
+\pg{步驟 3-1、3-2}{從累積資料量推出銜接下界}
+令上一跳在 $a$ 出發，接收開始時刻為 $h=a+d_1$。下一跳在 $s$ 開始送。因果限制要求
+\[
+ B(t;s,r_2)\le B(t;h,r_1)\qquad\forall t.
+\]
+考慮整包中位置為 $y$ 的資料，$0<y\le S$。它的接收與送出時刻分別是 $h+y/r_1$ 與 $s+y/r_2$。每一部分都必須先收到才能送，因此
+\begin{align*}
+ s+\frac{y}{r_2}&\ge h+\frac{y}{r_1},\\
+ s-h&\ge \sup_{0<y\le S} y(1/r_1-1/r_2)\\
+ &=\max(0,\tau_1-\tau_2)=:\Delta.
+\end{align*}
+右側對 $y$ 為線性函數，最大限制發生在第一個位元的極限或最後一個位元。反過來，只要上式成立，所有位置的資料都來得及，因果條件便成立。
+\sub{兩種速率}
+\tbl{lll}{條件 & 最早開始送 & 原因\\\midrule
+$r_1\ge r_2$ & $h$ & 收的速度跟得上送的速度\\
+$r_1<r_2$ & $h+\tau_1-\tau_2$ & 必須先累積部分資料}
+代入上一跳最早出發時間，得到至少存在一個前驅時間的必要且充分銜接下界
+\[
+ \mathrm{head}=\lo_1+d_1+\Delta .
+\]
+\life{進站每秒 1 MB，出站每秒 2 MB，整包 4 MB。先累積 2 秒，再花 2 秒送完，最後一部分恰好在第 4 秒進站並送出。}
+
+\pg{步驟 3-3 至 3-5}{把預約換成不能出發的時間}
+先忽略預約。第 2 跳可使用的出發區間為
+\[
+ L=\max(a_{c_2},\mathrm{head}),\qquad
+ R=\min(b_{c_2}-\tau_2,T-\tau_2-d_2).
+\]
+若 $L>R$ 則無解。任一中間跳收完都不能晚於最終期限，故可先用 $T$ 篩選。第一跳將 $\mathrm{head}$ 換成 $g$。
+\sub{為何預約要往前擴張？}
+一筆預約 $[x,y)$ 與本包傳輸區間重疊，等價於
+\begin{align*}
+ [s,s+\tau_2)\cap[x,y)\ne\varnothing
+ &\iff s<y\ \text{且}\ s+\tau_2>x\\
+ &\iff x-\tau_2<s<y .
+\end{align*}
+因此候選集合為
+\[
+ \boxed{D=[L,R]\setminus\bigcup_{[x,y)\in F_{c_2}}(x-\tau_2,y).}
+\]
+\begin{center}
+\begin{tikzpicture}[x=.58cm,y=1cm]
+\draw[->] (0,0)--(18,0) node[right] {$s$};
+\draw[sea,line width=3pt] (2,0)--(7,0) (13,0)--(16,0);
+\draw[rust,thick] (7,.55)--(13,.55);
+\foreach \x in {7,13}\draw[rust,fill=white] (\x,.55) circle (2pt);
+\foreach \x in {2,7,13,16}{\fill[sea] (\x,0) circle (2pt);\node[below] at (\x,0) {\x};}
+\node[rust,above] at (10,.55) {不能出發};
+\end{tikzpicture}
+\end{center}
+\life{設備在第 11 至 13 秒被預約，整批要占用 4 秒。第 7 秒出發剛好用到第 11 秒，第 13 秒也能接手。從 $[2,16]$ 中移除 $(7,13)$，留下 $[2,7]\cup[13,16]$。}
+
+\pg{步驟 4-1}{上一跳為何只需試最晚出發？}
+固定下一跳的候選時刻 $s\in D$。上一跳必須同時符合
+\[
+ \lo_1\le a\le\hi_1,\qquad a\le s-d_1-\Delta .
+\]
+所以最晚可行的前驅時間為
+\[
+ \boxed{a^*(s)=\min(\hi_1,s-d_1-\Delta).}
+\]
+步驟 3 已保證 $a^*(s)\ge\lo_1$。接下來只須比較這些時間在當前中繼造成的占用。
+\sub{逐時刻比較}
+對 $a\le a^*$，由截斷函數的單調性，
+\begin{align*}
+ B(t;a+d_1,r_1)&\ge B(t;a^*+d_1,r_1),\\
+ q(t;a,s)&=B(t;a+d_1,r_1)-B(t;s,r_2)\\
+ &\ge q(t;a^*,s).
+\end{align*}
+因此，只要某個前驅時間能通過容量檢查，$a^*$ 也能通過。若連 $a^*$ 都超量，提早傳送無法改善。
+\sub{前一站會不會因此超量？}
+此結論使用 Label 的區間保證。對任一 $a^*\in[\lo_1,\hi_1]$，都已有可行的上游安排。回推時可一併調整更前面的出發時間，不能把其他跳固定後直接挪動某一跳。
+\life{貨車固定下午三點出發。上游已確認上午十點到下午兩點都能送到，下午兩點才到，便不必從上午起占用倉位。}
+
+\pg{步驟 4-1 續}{同一個公式為何分成兩種判定？}
+兩個上界相等時，$s-d_1-\Delta=\hi_1$。令
+\[
+ H_K=\hi_1+d_1,\qquad E_K=H_K+\tau_1,\qquad
+ \sigma=H_K+\Delta .
+\]
+前一跳在中繼開始接收的時間為
+\[
+ a^*(s)+d_1=
+ \begin{cases}s-\Delta,&s\le\sigma,\\ H_K,&s>\sigma.\end{cases}
+\]
+\begin{center}
+\begin{tikzpicture}[x=.66cm,y=.42cm]
+\draw[->] (0,0)--(15,0) node[right] {$s$};
+\draw[->] (0,0)--(0,9) node[above] {開始接收};
+\draw[sea,very thick] (1,1)--(7,7);
+\draw[rust,very thick] (7,7)--(14,7);
+\draw[dashed] (7,0)--(7,7)--(0,7);
+\node[below] at (7,0) {$\sigma$};\node[left] at (0,7) {$H_K$};
+\node[sea] at (4.55,1.5) {一起平移};\node[rust] at (11,8) {接收固定};
+\end{tikzpicture}
+\end{center}
+令 $U=D\cap(-\infty,\sigma]$，$K=D\cap(\sigma,\infty)$。在 $U$ 中，接收與送出同時平移。在 $K$ 中，接收已固定，延後送出只會增加或維持各時刻占用。程式為了使用閉區間，兩支都可包含 $\sigma$，此點的占用完全相同。
+\why{若 $H_K=7$、$\tau_1=2$、$\Delta=0$，則 $s=8$ 已進入固定接收分支，但要到第 9 秒才收完。此時仍能邊收邊送。只有 $s\ge E_K$ 才會先收完整包。}
+
+\pg{步驟 4-1 續}{三角形有多高，左右兩端在哪裡？}
+在平移分支令 $u=t-s$。扣除共同的平移量 $s$ 後，接收從 $-\Delta$ 開始，送出從 0 開始。因此
+\[
+ q(t;s)=q_0(t-s),\quad
+ q_0(u)=[r_1(u+\Delta)]_0^S-[r_2u]_0^S.
+\]
+\sub{快收慢送，$r_1>r_2$}
+開始同步收送。收完以前淨增加速率為 $r_1-r_2$，收完後以 $r_2$ 下降。左腳、尖端、右腳與高度為
+\[
+ (u_L,u_P,u_R)=(0,\tau_1,\tau_2),\qquad
+ \qmax=S-r_2\tau_1 .
+\]
+\sub{慢收快送，$r_1<r_2$}
+先累積 $\Delta$ 秒才開始送；開始送出時達峰，之後同步收完、送完。
+\[
+ (u_L,u_P,u_R)=(-\Delta,0,\tau_2),\qquad
+ \qmax=r_1\Delta=S-r_1\tau_2 .
+\]
+\sub{整合兩式}
+\[
+ \boxed{\qmax=S\left(1-\frac{\min(r_1,r_2)}{\max(r_1,r_2)}\right).}
+\]
+若兩跳等速，這個分支的 $q_0$ 恆為零。合法背景下直接保留 $U$，略過所有除以 $\qmax$ 的計算。
+\life{同樣是 4 MB，進站 2、出站 1 時，前兩秒累積 2 MB。交換速度後，先進貨兩秒再開始送，峰值同樣為 2 MB，但尖端出現在出貨開始時。}
+
+\pg{步驟 4-2}{固定形狀平移時，背景要查哪一段？}
+對平移分支的一段候選 $[L,R]\subseteq U$，當 $s$ 確定，本包可能占用的時間為 $[s+u_L,s+u_R]$。讓 $s$ 從 $L$ 變到 $R$，檢查範圍便是
+\[
+ \bigcup_{s\in[L,R]}[s+u_L,s+u_R]=[L+u_L,R+u_R].
+\]
+\begin{center}
+\begin{tikzpicture}[x=.84cm,y=.88cm]
+\draw[->] (0,0)--(13,0) node[right] {$t$};
+\draw[sea,very thick] (2,0)--(4,2)--(6,0);
+\draw[rust,very thick,dashed] (7,0)--(9,2)--(11,0);
+\node[above,sea] at (4,2) {$s=2$};\node[above,rust] at (9,2) {$s=7$};
+\foreach \x in {2,4,6,7,9,11}\node[below] at (\x,0) {\x};
+\draw[<->] (2,-.85)--(11,-.85) node[midway,below] {可能碰到背景的時間};
+\end{tikzpicture}
+\end{center}
+圖中 $(u_L,u_P,u_R)=(0,2,4)$，候選出發時間是 $[2,7]$，查背景卻須查到第 11 秒。若候選有多段，可逐段計算或先查整體外包範圍，再與原候選取交集。
+\sub{危險時段}
+由 $q_0\le\qmax$，只有背景高於下列門檻時才可能超量：
+\[
+ \lambda=M-\qmax,\qquad Z=\{t:O(t)>\lambda\}.
+\]
+\why{$Z$ 在絕對時間軸上。要刪除的是出發時間 $s$。兩條時間軸相差一個相對位置，不能直接把 $Z$ 從 $D$ 扣掉。}
+
+\pg{步驟 4-2 續}{如何求出多段危險時段？}
+考慮背景的一段直線，端點取 $(t_a,O_a)$ 和 $(t_b,O_b)$，其中 $O_a=O(t_a^+)$、$O_b=O(t_b^-)$。求與門檻 $\lambda$ 相交的時刻：
+\begin{align*}
+ O_a+(O_b-O_a)\frac{t-t_a}{t_b-t_a}&=\lambda,\\
+ t_\times&=t_a+\frac{\lambda-O_a}{O_b-O_a}(t_b-t_a).
+\end{align*}
+只有非水平且跨越門檻時才需要除法。水平段直接比較高度。上升穿越時取交點右側，下降時取左側。整段高於門檻就保留整個開段，等於門檻不能單獨造成超量。
+\sub{一個有兩段壅塞的例子}
+令 $M=20$、$\qmax=4$，門檻為 16。背景依序線性通過
+\[
+ (10,14),(12,18),(14,14),(16,14),(18,18),(20,14).
+\]
+第一個交點為 $10+(16-14)(12-10)/(18-14)=11$。同樣求出其餘交點，得到 $Z=(11,13)\cup(17,19)$。
+\begin{center}
+\begin{tikzpicture}[x=.87cm,y=.5cm]
+\fill[rust!15] (1,2)--(2,4)--(3,2)--cycle (7,2)--(8,4)--(9,2)--cycle;
+\draw[sea,thick] (0,0)--(2,4)--(4,0)--(6,0)--(8,4)--(10,0);
+\draw[dashed] (0,2)--(10.5,2) node[right] {$16$};
+\foreach \x/\v in {0/10,1/11,3/13,7/17,9/19,10/20}\node[below] at (\x,0) {\v};
+\node[left] at (0,0) {14};\node[left] at (0,4) {18};
+\end{tikzpicture}
+\end{center}
+若背景在端點跳變，分別看左右極限。下節另檢查所有背景轉折點，因此不必用直線跨過瞬間跳變，也不會遺漏跳變邊界。
+
+\pg{步驟 4-3（1）}{尖端落在危險時段}
+固定 $s$ 後，三角形最高點在絕對時刻 $t_P=s+u_P$。若 $t_P$ 位於背景的線性開段，超量條件可直接改寫：
+\begin{align*}
+ O(s+u_P)+\qmax>M
+ &\iff s+u_P\in Z\\
+ &\iff s\in\bigcup_j(z_j^--u_P,z_j^+-u_P).
+\end{align*}
+這裡 $(z_j^-,z_j^+)$ 代表背景高於門檻的開段。落在背景頂點的情形交由下一頁處理。無界高占用尾段要延伸至候選範圍外，不能把視窗截斷點誤當成安全點。
+\sub{沿用上一頁的數字}
+若 $u_P=4$，則
+\[
+ (11,13)\cup(17,19)
+ \quad\longrightarrow\quad (7,9)\cup(13,15).
+\]
+第 8 秒出發，尖端在第 12 秒，背景 18 加上峰值 4 等於 22，超過容量 20。
+\sub{只看最高點夠嗎？}
+若尖端在第 12 秒，背景卻在第 11 秒突然升高，兩者相加的最大值可能出現在第 11 秒。即使尖端沒撞上高背景，三角形側邊仍可能超量。
+\life{貨物最多的時刻，倉庫可能剛好很空。反而是前一小時，另一批貨尚未離開，兩批貨加起來超過上限。}
+\ans{尖端找的是本包自身的峰值；背景轉折點還要另外檢查。}
+
+\pg{步驟 4-3（2）}{在固定時刻，三角形哪一段太高？}
+固定背景轉折點 $x$。可用空間為 $h=M-\widehat O(x)$。若 $h\ge\qmax$，任何位置都不會因這一點超量。以下考慮 $0\le h<\qmax$，令 $\alpha=h/\qmax$。
+\begin{center}
+\begin{tikzpicture}[x=1.14cm,y=.94cm]
+\draw[->] (-.35,0)--(9,0) node[right] {$u$};
+\draw[->] (0,0)--(0,4.8) node[above] {$q_0(u)$};
+\fill[rust!16] (3,3)--(4,4)--(5,3)--cycle;
+\draw[sea,very thick] (0,0)--(4,4)--(8,0);
+\draw[dashed] (0,3)--(8,3) node[right] {$h=3$};
+\foreach \x in {3,5}{\draw[dotted] (\x,0)--(\x,3);\fill[rust] (\x,3) circle (2pt);}
+\draw[dotted] (4,0)--(4,4);
+\foreach \x/\v in {0/0,3/3,4/4,5/5,8/8}\node[below] at (\x,0) {\v};
+\node[left] at (0,4) {4};\node[left] at (0,3) {3};
+\draw[<->] (4,4.35)--(5,4.35) node[midway,above] {1};
+\draw[<->] (5,1.1)--(8,1.1) node[midway,below] {3};
+\end{tikzpicture}
+\end{center}
+\sub{左側從底部量，右側也從底部量}
+兩側都是直線，相似三角形給出
+\[
+ \frac{u_- -u_L}{u_P-u_L}
+ =\frac{u_R-u_+}{u_R-u_P}=\frac h{\qmax}.
+\]
+因此高度等於 $h$ 的兩個位置為
+\[
+ u_-=u_L+\alpha(u_P-u_L),\qquad
+ u_+=u_R-\alpha(u_R-u_P).
+\]
+\why{右腳在 8，從右腳往左走全長的 $3/4$，得到 $8-3=5$。若從尖端 4 往右量，高度只下降 $4-3=1$，所以走 $1/4$，也得到 5。}
+
+\pg{步驟 4-3（3）}{把交點換回不可行的出發時間}
+在絕對時刻 $x$，三角形的相對位置為 $u=x-s$。由於超量要求嚴格大於 $h$，所以
+\begin{align*}
+ q_0(x-s)>h
+ &\iff u_-<x-s<u_+\\
+ &\iff -u_+<s-x<-u_-\\
+ &\iff x-u_+<s<x-u_- .
+\end{align*}
+代入交點得到不可行出發區間
+\[
+ \boxed{x-u_R+\alpha(u_R-u_P)<s<x-u_L-\alpha(u_P-u_L).}
+\]
+\sub{為什麼右交點變成下界？}
+$x$ 固定，$s$ 越早，$x-s$ 越大。從 $u$ 換到 $s$ 時，數線的方向相反。取 $x=12$、$M=20$、$\widehat O(x)=17$、$\qmax=4$，沿用上頁三角形，得到
+\[
+ 3<12-s<5\quad\Longleftrightarrow\quad 7<s<9 .
+\]
+\tbl{ccccc}{$s$ & $12-s$ & 本包占用 & 合計 & 此點判定\\\midrule
+6 & 6 & 2 & 19 & 通過\\
+7 & 5 & 3 & 20 & 通過\\
+8 & 4 & 4 & 21 & 超量\\
+9 & 3 & 3 & 20 & 通過}
+\why{若把從尖端起算的水平距離誤寫成 $\alpha(u_R-u_P)$，會把下界算成 5，連第 6 秒也被刪掉。用 $\alpha=1/2$ 測試看不出這個錯誤。}
+
+\pg{步驟 4-3（4）}{合併不可行區間，保留剛好可行的點}
+令 $B_P$ 為尖端造成的不可行集合，$B_x$ 為各背景轉折點造成的不可行區間。平移分支保留
+\[
+ U_{\rm ok}=U\setminus\left(B_P\cup\bigcup_x B_x\right).
+\]
+\sub{真正重疊才合併}
+將開區間按左端排序。當下一段的左端嚴格小於目前右端，兩段有共同內點，右端可延伸到兩者較大的值。例如
+\[
+ (6,10)\cup(7,13)\cup(10,14)=(6,14).
+\]
+但只有端點相接時，
+\[
+ [2,18]\setminus\big((6,10)\cup(10,14)\big)
+ =[2,6]\cup\{10\}\cup[14,18].
+\]
+\begin{center}
+\begin{tikzpicture}[x=.61cm,y=1cm]
+\draw[->] (1,0)--(19,0) node[right] {$s$};
+\draw[sea,line width=3pt] (2,0)--(6,0) (14,0)--(18,0);
+\foreach \x in {2,6,10,14,18}{\fill[sea] (\x,0) circle (2.5pt);\node[below] at (\x,0) {\x};}
+\draw[rust,thick] (6,.5)--(10,.5) (10,1)--(14,1);
+\foreach \x/\y in {6/.5,10/.5,10/1,14/1}\draw[fill=white,rust] (\x,\y) circle (2.5pt);
+\end{tikzpicture}
+\end{center}
+\life{倉庫在第 10 秒恰好騰出足夠空間，早一點或晚一點都會超量。只要傳輸本身仍有足夠的連續時長，單一出發時刻就能形成有效排程。}
+\why{主程式逐段扣除開區間，與先取正確聯集再扣除等價。容量檢查的等號要保留，後續的支配去重另有端點規則。}
+
+\pg{步驟 4-4（1）}{來源與接收固定的中繼共用一個上界}
+把「尚未扣除送出量」的占用記成 $P(t)$。本節的 $P(t)$ 是占用曲線，與路徑符號 $P$ 分開使用。
+\tbl{lll}{節點 & $P(t)$ & 送出速率 $r$\\\midrule
+來源，$t\ge g$ & $O(t)+S$ & $r_1$\\
+固定接收的中繼 & $O(t)+B(t;H_K,r_1)$ & $r_2$}
+若從 $s$ 開始傳送，實際占用為 $P(t)-[r(t-s)]_0^S$。對任一 $s'\le s$，提前開始不會減少已送量，因此在其餘條件允許的範圍內，越早送越不容易超量。
+\sub{單一時刻給出的限制}
+當 $P(t)\le M$，這一刻不要求送走資料。若 $P(t)>M$，需要先送走 $e(t)=P(t)-M$。合法背景與本包大小保證 $0<e(t)\le S$。於是
+\begin{align*}
+ [r(t-s)]_0^S&\ge e(t)\\
+ &\iff r(t-s)\ge e(t)\\
+ &\iff s\le t-\frac{P(t)-M}{r}.
+\end{align*}
+所有超量時刻的限制都要成立，故
+\[
+ \sm=\inf_{t:\,P(t)>M}\left(t-\frac{P(t)-M}{r}\right).
+\]
+若沒有超量時刻，約定 $\inf\varnothing=+\infty$。
+\life{第 7 秒有新貨進站，需要先挪出 2 MB。每秒能送 2 MB，至少要提前 1 秒開始，因此最晚在第 6 秒動工。}
+
+\pg{步驟 4-4（2）}{為什麼上界還要看首次超量時刻？}
+在 $P(t)>M$ 的每個線性小段上，$f(t)=t-(P(t)-M)/r$ 也為線性。最小值或下確界發生在段的端點。有兩種端點。
+\sub{第一種：折線頂點仍超量}
+固定頂點 $x$，取 $\widehat P(x)=\max(P(x^-),P(x^+))$。來源在 $g$ 只取右側。若 $\widehat P(x)>M$，得到 $s\le x-(\widehat P(x)-M)/r$。
+\sub{第二種：從超量側逼近門檻}
+若在 $z$ 連續穿越 $M$，則 $f(t)\to z$。所有這類時間中最早的限制最強。令 $z_1=\inf\{t:P(t)>M\}$，得到
+\[
+ \boxed{\sm=\min\left\{z_1,\
+ \min_{x:\widehat P(x)>M}\left(x-\frac{\widehat P(x)-M}{r}\right)\right\}.}
+\]
+跳變直接跨過門檻時，頂點給出的限制比 $z_1$ 更早。計算時加入接收開始、收完兩個切點，並保留插值所需的相鄰背景點。
+\sub{只檢查超量頂點會怎樣？}
+取 $M=10$、$r=2$，$P(t)$ 從 $(4,10)$ 線性升到 $(8,12)$，此前未超量，此後不再增加。只看第 8 秒會得到 $s\le7$。然而第 5 秒已有 $10.5$ MB，等到第 7 秒才送必然太晚。
+\[
+ z_1=4,\qquad \sm=\min(4,7)=4.
+\]
+\why{第 4 秒本身還合法，卻不能再等。從第 4 秒之後任取一個很近的時刻，占用就已經開始超過容量。}
+
+\pg{步驟 4-5、5}{合併兩支結果，再檢查子集支配}
+對中繼而言，通過 Buffer 的時間集合為
+\[
+ D_{\rm ok}=U_{\rm ok}\cup\bigl(K\cap(-\infty,\sm]\bigr)\subseteq D.
+\]
+來源直接取 $D\cap(-\infty,\sm]$。每一步都從候選集合內選擇，不能補回被預約、期限或因果條件刪掉的時間。
+\sub{何時可以沿用舊 Label？}
+令新前綴的受限節點集合為 $V$。只在相同 contact 上比較，既有覆蓋為
+\[
+ W(c,V)=\bigcup_{V'\subseteq V}\mathrm{book}[c,V'].
+\]
+舊集合越小，已用掉的受限節點越少。對重疊的同一個出發時間，舊前綴仍可選用新前綴允許的後續路徑。
+\tbl{lll}{舊集合 $V'$ & 新集合 $V$ & 重疊部分\\\midrule
+$\{A\}$ & $\{A,B\}$ & 舊紀錄可替代\\
+$\{A\}$ & $\{B\}$ & 兩者均保留\\
+$\{A,B\}$ & $\{A\}$ & 舊紀錄不能取代新紀錄}
+\sub{實作如何保留端點？}
+令 $J=\operatorname{minus}(D_{\rm ok},W)$。程式只輸出原候選內的閉區間，允許共用端點重留：
+\[
+ D_{\rm ok}\setminus W\ \subseteq J\subseteq D_{\rm ok}.
+\]
+例如 $[1,10]$ 被 $[3,5]$ 部分覆蓋，輸出 $[1,3]\cup[5,10]$。完全覆蓋時可不再插入。這項操作允許重複覆蓋，不能解讀為同一時刻永遠只展開一次。
+
+\pg{步驟 6、7}{入列與回推如何銜接？}
+對 $J$ 的每段 $[\alpha,\beta]$ 建立
+\[
+ L_2=(c_2,[\alpha,\beta],L_1),\qquad
+ \key(L_2)=\alpha+\tau_2+d_2.
+\]
+把實際插入區間寫入 $\mathrm{book}[c_2,V]$，再回到步驟 2。若候選空了，只略過該條連線，本輪的其他 Label 仍可繼續。
+\sub{目的地由佇列取出後}
+沿前驅鏈取得 $L_1,\ldots,L_k$，最後一跳選擇其最早出發時刻。依序向前計算
+\begin{align*}
+ s_k&=\lo_k,\\
+ \Delta_i&=\max(0,\tau_i-\tau_{i+1}),\\
+ s_i&=\min(\hi_i,s_{i+1}-d_i-\Delta_i),\quad i=k-1,\ldots,1.
+\end{align*}
+每一步使用篩選時相同的最晚前驅公式。由 $s_{i+1}\ge\lo_i+d_i+\Delta_i$ 可知 $s_i\ge\lo_i$。
+\sub{為什麼不能每一跳都選 lo？}
+假設前一跳可選 $[0,6]$，最後一跳取 $s_2=5$，$d_1=1$、$\Delta_1=0$。回推得到 $s_1=4$。直接選 $s_1=0$ 會使資料提早 4 秒進站，先前針對 $s_1=4$ 的容量判定無法保證它也安全。
+\life{先確定最後一班配送車何時出發，再倒推上游最晚裝車時間。逐站挑最早班次，會改變每個站的等待時間。}
+
+\pg{步驟 8、9}{重搜、驗證與寫入}
+取得本輪排程後，建立節點序列 $(n_0,\ldots,n_k)$，找出
+\[
+ R=\{n:\#\{i:n_i=n\}\ge2\}.
+\]
+若 $R\ne\varnothing$，令 $\theta\leftarrow\theta\cup R$，以相同背景重新搜尋。本輪只對 $\theta$ 內節點禁止重訪。
+\sub{放寬搜尋中暫時忽略什麼？}
+每次造訪分開檢查本包占用，忽略同一包其他造訪的占用。連線也只與已接受的預約比較，暫不檢查同一條放寬路徑中重複使用相同 contact 的相互衝突。沒有重複節點時，兩種額外衝突都不存在。
+\sub{驗證通過才更新}
+若 $R=\varnothing$，重新檢查路徑連續、時間窗、預約、期限、轉送因果與各節點容量。通過後令
+\begin{align*}
+ F_{c_i}^{\,\rm new}&=F_{c_i}^{\,\rm old}\cup\{[s_i,s_i+\tau_i)\},\\
+ O_n^{\,\rm new}(t)&=O_n^{\,\rm old}(t)+q_n(t).
+\end{align*}
+未經過的連線與節點保持原狀。驗證失敗回報 \texttt{VALIDATION\_FAILED}，不寫入。若搜尋本身無解，本提案採拒絕後不占來源空間的准入規則。
+\life{先用草稿排各站班次，確認沒有繞回同一站，且每站都放得下，才在正式預約簿上登記。重算草稿不會占掉下一批貨的時段。}
+
+\ch{5}{完整數值執行範例}
+\pg{5.1}{四個節點、兩條候選路徑}
+本例沿用 12 月 16 日教學簡報的第一包。以 S 表示來源節點，公式中的斜體 $S$ 仍代表資料大小。H 是唯一交付站。每條 contact 的傳播延遲都是 1 秒。
+\begin{center}
+\begin{tikzpicture}[>=stealth,station/.style={circle,draw=sea,thick,minimum size=10mm}]
+\node[station] (s) at (0,0) {S};\node[station] (a) at (5,2) {A};
+\node[station] (b) at (5,-2) {B};\node[station] (h) at (10,0) {H};
+\draw[->,sea,thick] (s)--node[above,sloped] {$[0,20],\ r=2$}(a);
+\draw[->,sea,thick] (a)--node[above,sloped] {$[2,20],\ r=1$}(h);
+\draw[->] (s)--node[below,sloped] {$[0,20],\ r=1$}(b);
+\draw[->] (b)--node[below,sloped] {$[10,20],\ r=2$}(h);
+\end{tikzpicture}
+\end{center}
+\tbl{lcccc}{連線 & 開放時間 & 速率 & 傳輸秒數 & 預約\\\midrule
+SA & $[0,20]$ & 2 & 2 & 無\\
+AH & $[2,20]$ & 1 & 4 & $[11,13)$\\
+SB & $[0,20]$ & 1 & 4 & 無\\
+BH & $[10,20]$ & 2 & 2 & 無}
+\sub{初始狀態}
+\[
+ S=4,\quad g=0,\quad T=30,\quad M=10.
+\]
+來源從第 7 秒起有 8 MB 背景占用，A 在 $[8,11)$ 有 9 MB，B 始終為空。未指明的時間背景為零。驗算程式將來源背景延續到第 31 秒，涵蓋整個期限。
+\why{這是一組指定的教學背景。容量與預約作為輸入給定，不從其他歷史需求反推。}
+
+\pg{5.2}{來源如何產生兩個 Label？}
+初始 $\theta=\varnothing$。兩條連線都能在第 0 秒使用。扣除傳輸時長並套用期限，
+\begin{align*}
+ D_{SA}&=[0,\min(20-2,30-2-1)]=[0,18],\\
+ D_{SB}&=[0,\min(20-4,30-4-1)]=[0,16].
+\end{align*}
+在第 7 秒，若本包一點都還沒送，來源需要 $8+4=12$ MB。要控制在 10 MB 內，必須至少送走 2 MB。
+\begin{align*}
+ \sm(SA)&=\min(7,7-2/2)=6,\\
+ \sm(SB)&=\min(7,7-2/1)=5.
+\end{align*}
+\begin{center}
+\begin{tikzpicture}[x=.56cm,y=1cm]
+\foreach \y/\b/\e/\n in {1/18/6/SA,0/16/5/SB}{
+\node[left] at (0,\y) {\n};\draw[gray,line width=2pt] (0,\y)--(\b,\y);
+\draw[sea,line width=3pt] (0,\y)--(\e,\y);
+\foreach \t in {0,\e,\b}\node[below] at (\t,\y) {\t};}
+\end{tikzpicture}
+
+{\small 灰色是原始候選，綠色是來源容量篩選後的區間。}
+\end{center}
+\tbl{lcccc}{Label & 連線 & 出發時間 & 前驅 & key\\\midrule
+$L_1$ & SA & $[0,6]$ & 無 & $0+2+1=3$\\
+$L_2$ & SB & $[0,5]$ & 無 & $0+4+1=5$}
+先取出 $L_1$。此時 $L_2$ 仍在佇列。$L_1$ 的 key 為 3，只表示沿 SA 最早能在第 3 秒收完，尚未決定本包實際出發時間。
+
+\pg{5.3}{在 A 將候選切成兩段}
+由 $L_1$ 延伸至 AH。上游傳 2 秒，下游傳 4 秒，故
+\[
+ \Delta=\max(0,2-4)=0,\qquad \mathrm{head}=0+1+0=1.
+\]
+AH 在第 2 秒開放，故原始候選為
+\[
+ [\max(2,1),\min(20-4,30-4-1)]=[2,16].
+\]
+預約 $[11,13)$ 使 $(7,13)$ 不能出發。分界點為 $\sigma=6+1+0=7$，所以
+\[
+ D=[2,7]\cup[13,16],\qquad U=[2,7],\quad K=[13,16].
+\]
+\sub{先處理平移分支}
+$r_1=2>r_2=1$，得到 $(u_L,u_P,u_R)=(0,2,4)$，峰值 $\qmax=4-1\times2=2$。可能碰到背景的範圍為 $[2,11]$。門檻 $10-2=8$，A 在第 8 至 11 秒有 9 MB。
+\tbl{lll}{超量來源 & 計算 & 不可行出發時間\\\midrule
+尖端 & $8-2<s<11-2$ & $(6,9)$\\
+第 8 秒右側 & $h=1,\ u_-=1,\ u_+=3$ & $(5,7)$\\
+第 11 秒左側 & $h=1,\ u_-=1,\ u_+=3$ & $(8,10)$}
+\[
+ B=(6,9)\cup(5,7)\cup(8,10)=(5,10),\qquad
+ U_{\rm ok}=[2,5].
+\]
+\why{第 5 秒出發，在第 8 秒剩 1 MB，總占用剛好 10。第 6 秒出發，第 8 秒恰逢尖端，合計 11。這正是端點 5 要留下的原因。}
+
+\pg{5.4}{A 的後段為何全部刪除？}
+候選 $[13,16]$ 晚於 $\sigma=7$，前驅只能取 $a^*=6$。因此第 7 秒開始收，第 9 秒收完。暫時忽略送出，查看 $P(t)$：
+\tbl{lcccc}{時刻 & 背景上側值 & 已收量 & 超出量 & 要求\\\midrule
+$7$ & 0 & 0 & 0 & 無\\
+$8^+$ & 9 & 2 & 1 & $s\le8-1=7$\\
+$9$ & 9 & 4 & 3 & $s\le9-3=6$\\
+$11^-$ & 9 & 4 & 3 & $s\le11-3=8$}
+首次超量時刻為 8，故 $\sm=\min(8,7,6,8)=6$。可用時間必須同時屬於原分支，
+\[
+ K_{\rm ok}=[13,16]\cap(-\infty,6]=\varnothing .
+\]
+\sub{上界 6 不代表後段可以改在 6 出發}
+這個數字從「上一跳固定第 6 秒出發」推得。若下一跳改在第 6 秒送，上一跳也得重新選擇，必須回到平移分支的判定。不能將上界本身新增為候選。
+\sub{建立目的地 Label}
+\[
+ L_3=(AH,[2,5],L_1),\qquad \key(L_3)=2+4+1=7.
+\]
+佇列按 key 排序後為 $L_2(5),L_3(7)$。雖然已找到通往 H 的路，還要先展開 $L_2$。
+\life{已查到一班七點到的車，但另一個轉運站五點就能收完貨。要先確認那裡有沒有更快的銜接班次。}
+
+\pg{5.5}{展開 B，再選出第一包的排程}
+沿 SB、BH 轉送時 $\tau_1=4$、$\tau_2=2$，故 $\Delta=2$。因果下界是 $0+1+2=3$，BH 在第 10 秒才開放。
+\[
+ D_{BH}=[\max(10,3),\min(20-2,30-2-1)]=[10,18].
+\]
+$\sigma=5+1+2=8$。全部候選都在固定接收分支。B 沒有背景，本包最多占 4 MB，容量為 10 MB，故全段保留。
+\[
+ L_4=(BH,[10,18],L_2),\qquad\key(L_4)=13.
+\]
+\tbl{lll}{動作 & 動作後的佇列（按 key） & 說明\\\midrule
+來源入列 & $L_1(3),L_2(5)$ & 先選 SA\\
+展開 $L_1$ & $L_2(5),L_3(7)$ & AH 進入候選\\
+展開 $L_2$ & $L_3(7),L_4(13)$ & BH 較晚\\
+取出 $L_3$ & $L_4(13)$ & 本輪結束}
+\sub{回推}
+\begin{align*}
+ s_{AH}&=2,\\
+ s_{SA}&=\min(6,2-1-0)=1,\\
+ A&=2+4+1=7.
+\end{align*}
+節點序列 S、A、H 沒有重複。SA 於 $[1,3)$ 傳輸，A 於第 2 至 4 秒接收，AH 於 $[2,6)$ 傳輸，H 在第 7 秒收完。A 的峰值為 2 MB，未碰到第 8 秒開始的高背景。
+\ans{第一包走 S 到 A 再到 H。來源實際出發時間是第 1 秒，即使其 Label 從第 0 秒就可出發。}
+
+\pg{5.6}{寫入後，第二包為何改走 B？}
+以下為新增教學案例。第一包驗證通過後，新增 SA 預約 $[1,3)$，AH 預約 $[2,6)$。來源新增占用於第 0 秒變為 4，第 1 秒開始下降，第 3 秒歸零。A 新增的占用為
+\[
+ q_A(t)=
+ \begin{cases}
+ t-2&2\le t\le4,\\
+ 6-t&4<t\le6,\\
+ 0&\text{其他時間。}
+ \end{cases}
+\]
+第二包改在 $g=1$ 產生，其餘需求相同。第 1 秒來源共有 8 MB，仍可接受。第 7 秒第一包已離開來源，原本的上界 6、5 不變。
+\sub{路徑 A}
+SA 最早只能第 3 秒開始，留下 $[3,6]$。AH 因果下界變為 4，再扣掉兩筆預約：
+\[
+ [4,16]\setminus\big(({-2},6)\cup(7,13)\big)
+ =[6,7]\cup[13,16].
+\]
+前段仍完全落在 $(5,10)$，後段仍受 $\sm=6$ 排除。新增背景只會壓縮可行集合，因此 A 無法送達。
+\sub{路徑 B}
+SB 可在 $[1,5]$ 出發。BH 最早仍為第 10 秒。回推得
+\[
+ s_{SB}=\min(5,10-1-2)=5,\qquad A_2=10+2+1=13 .
+\]
+第 7 秒來源還有本包 2 MB，加背景 8 MB 剛好達上限。B 於第 6 至 10 秒接收、第 10 至 12 秒送出。
+\ans{第二包沿 S、B、H 送達。第一包的路徑及時間完全不變。}
+
+\pg{5.7}{另例：一次真正觸發 DSSR 的重搜}
+四節點主例沒有迴圈。另設 $g=0,S=M=1,T=12$，所有速率與延遲都是 1。A 在 $[3,4)$ 已滿，其餘背景為零。每條連線恰能送完整包，故出發時間唯一。
+\tbl{lccc}{連線 & 開放時間 & 出發 & 對端收完\\\midrule
+SA & $[0,1]$ & 0 & 2\\
+AB & $[1,2]$ & 1 & 3\\
+BA & $[4,5]$ & 4 & 6\\
+AH & $[5,6]$ & 5 & 7\\
+SH & $[8,9]$ & 8 & 10}
+\sub{第一輪，$\theta=\varnothing$}
+直接沿 SA、AH 要把資料留在 A 直到第 5 秒，在第 3 至 4 秒超量。放寬搜尋可先送往 B，再回 A，得到
+\[
+ \mathrm S\xrightarrow{0}\mathrm A\xrightarrow{1}\mathrm B
+ \xrightarrow{4}\mathrm A\xrightarrow{5}\mathrm H,\qquad A=7 .
+\]
+箭頭上的數字是出發時刻。B 在第 3 秒收完，等到第 4 秒才送。此路徑重訪 A，不能寫入。令 $\theta=\{\mathrm A\}$。
+\sub{第二輪}
+重新建立佇列與支配紀錄。走過 A 後不能再由 B 回 A。剩下直達 SH，第 8 秒送、第 10 秒收完。路徑無重複且通過驗證。
+\why{第 7 秒是放寬問題的答案。加回不重訪限制後，原問題可接受的是第 10 秒。這兩個值分屬不同的可行集合。}
+
+\ch{6}{正確性分析}
+\pg{6.1}{先分清楚需要證明的三件事}
+本章整理專案命題 5.1 至 5.9 與終止性論證，採本文的章節編號。下列是數學論證稿，供檢查推理與假設。執行範例只核對特定輸入。
+\tbl{ll}{性質 & 要回答的問題\\\midrule
+可行性 & 回推出來的排程是否滿足所有限制？\\
+完整性與最早性 & 是否會漏掉可行解，或錯過更早的解？\\
+終止性 & 即使不存在可行路徑，搜尋是否也會結束？}
+\sub{共同前提}
+節點、連線、背景折線頂點及既有預約均有限。連線識別碼唯一、無自環、速率固定且為正。$g,T$ 有限，$S>0$，來源不屬於目的地集合。背景合法且在同一包的所有搜尋輪次中固定。區間運算採精確比較，保留單點並正確處理跳變。
+\sub{背景合法性逐包保持}
+設第 $j$ 包開始前，所有受限節點均滿足 $0\le O_n^{(j)}(t)\le M$，預約互不重疊。若拒絕，狀態不變。若接受，驗證已確認
+\[
+ O_n^{(j)}(t)+q_n^{(j)}(t)\le M,\quad q_n^{(j)}(t)\ge0 .
+\]
+又因每一跳通過預約檢查，且簡單路徑不會重複使用同一條 contact，寫入後的預約仍不重疊。因此由歸納法，合法初態在每次成功更新後仍合法。
+\why{這個結論需要合法初態。若輸入本來就超量，只檢查新包碰到的時間不能修復舊資料。}
+
+\pg{6.2}{兩種 Buffer 篩選會漏掉中間的超量嗎？}
+\sub{固定出發時間的切點引理}
+把背景與本包占用的所有轉折點合併排序。任兩相鄰點 $a<b$ 之間，總占用 $W(t)=O(t)+q(t)$ 為線性函數。對 $a<t<b$，
+\[
+ W(t)=\frac{b-t}{b-a}W(a^+)+\frac{t-a}{b-a}W(b^-)
+ \le\max\{W(a^+),W(b^-)\}.
+\]
+若開段內有超量，至少一側極限也嚴格超量。反過來，若單側極限嚴格超量，該側附近同樣超量。跳變要分側檢查。
+\sub{平移分支的充分性與必要性}
+三角形的額外切點只有左腳、尖端、右腳。兩腳的本包占用為零，背景合法，所以不能單獨造成超量。剩下的可能位置只包含背景頂點與尖端。第四章對兩者分別解出嚴格不等式，故聯集恰好是必須移除的集合。若等速，$q_0\equiv0$，結論直接成立。
+\sub{固定分支的充分性與必要性}
+當接收曲線固定，每個 $P(t)>M$ 的時刻都等價於一個 $s$ 的上界。取全部上界的下確界即為必要且充分條件。對每個線性段，只需比較仍超量的頂點與門檻交點的極限；所有門檻限制又以最早超量時刻為最強。
+\why{把兩種分支合併後，保留下來的每個時間都通過本次容量檢查。它仍須通過後續連線與其他節點的檢查。}
+
+\pg{6.3}{為什麼回推能接成同一條排程？}
+固定一輪 $\theta$。本節的「可行」均指本輪放寬規則。主張對每個實際建立的 Label $L$，任取 $s\in I_L$，沿前驅鏈回推，都能得到以 $s$ 出發的可行前綴。末端中繼的轉送限制待下一次延伸檢查。
+\sub{起始情況}
+第一跳以 $g$ 為下界，通過時間窗、預約、期限及來源容量篩選。去重只保留原候選的子集。因此每個留下的時間都已有一跳排程。
+\sub{歸納步驟}
+假設父 Label $L_1$ 已滿足主張。對子 Label 的任一時刻 $s$，候選下界保證
+\[
+ \lo_1\le a^*(s)=\min(\hi_1,s-d_1-\Delta)\le\hi_1 .
+\]
+由歸納假設，前綴可以在 $a^*(s)$ 出發。中繼判定正好使用這個值，故兩段接起來時，中繼接收與送出曲線與判定時相同。新連線也通過預約及 $\theta$ 的檢查。這證明主張可逐跳延伸。
+\sub{排序鍵確實可達}
+若末端是無容量上限的 hot spot，所有必要檢查皆已完成。取 $s=\lo$ 時，本輪放寬解的實際送達時刻就是 $\key(L)$。若路徑無重複節點，放寬與原問題的檢查完全一致。
+\life{每一張班次單都能追溯到一張上游班次單。回推沿著同一串單據挑時間，才不會把兩條不同路線的倉位拼在一起。}
+
+\pg{6.4}{子集支配為什麼不會刪掉必要選擇？}
+設兩個前綴最後使用同一條 contact $c$，且都能在 $s$ 出發。舊前綴的受限集合為 $V'$，新前綴為 $V$，滿足 $V'\subseteq V$。
+\sub{第一步：確認真的有舊 Label 覆蓋}
+若新候選中的 $s$ 被去重刪除，依 $\operatorname{minus}$ 的條件，$s$ 已由某個 $V'\subseteq V$ 的紀錄覆蓋。紀錄僅合併真實插入且重疊或相接的閉區間，故存在實際的舊 Label 含有 $s$。即使該 Label 已取出，覆蓋事實仍成立。
+\sub{第二步：保留下一次延伸}
+考慮新前綴在 $s$ 後可接續的下一跳 $c'$，其出發時刻為 $z$。因為 $v_{c'}\notin V$，也有 $v_{c'}\notin V'$。舊 Label $L'$ 含 $s$，故
+\[
+ \lo'\le s\le\hi',\qquad
+ z\ge s+d_c+\Delta\ge\lo'+d_c+\Delta.
+\]
+在舊 Label 上選最晚前驅可得到
+\[
+ a'^*(z)=\min(\hi',z-d_c-\Delta)\ge s .
+\]
+由第四章的單調性，這樣的中繼占用不會更高。下一跳預約與背景相同，延伸後的受限集合也仍為子集。因此 $z$ 可被建立，或被另一筆同樣有效的舊紀錄覆蓋。
+\why{這個推論依賴本輪不累計其他造訪的自身占用、只看既有預約。若把額外歷史資源一起計入，須重新證明狀態足夠。}
+
+\pg{6.5}{第一個取出的目的地為什麼最早？}
+本節對應命題 5.9 的核心。先假設本輪搜尋有限。對相鄰兩跳，因果限制給出
+\begin{align*}
+ s_{i+1}+\tau_{i+1}+d_{i+1}
+ &\ge s_i+d_i+\max(\tau_i,\tau_{i+1})+d_{i+1}\\
+ &\ge s_i+\tau_i+d_i+d_{i+1}.
+\end{align*}
+故任一路徑上的收完時間不減。若某一 Label 覆蓋這條路徑第 $i$ 跳的出發時間 $s_i$，其 key 至多為該跳收完時間。
+\sub{反證}
+假設第一個取出的目的地 key 為 $A$，卻有一條放寬可行排程於 $B<A$ 送達。該排程第一跳可通過來源篩選，故存在一個覆蓋其出發時間且受限集合不更大的 Label。它的 key 至多為 $B$。
+
+在取出 $A$ 以前，任何已入列且 key 小於 $A$ 的 Label 必已取出。由上一節的替代性，處理這個覆蓋 Label 時，下一跳也會有對應的覆蓋 Label。若替代者更早已處理，固定背景下它已完成相同的延伸檢查。
+
+沿較早排程逐跳歸納，必有一個目的地 Label 在 $A$ 前已取出，其 key 至多為 $B$，矛盾。若佇列取空，對任何假設存在的解使用相同歸納，也會導出目的地曾入列並取出的矛盾。
+\ans{在上述條件下，搜尋回傳本輪最早送達值；佇列取空則本輪無可行解。相同最早值可能有多條路徑。}
+
+\pg{6.6}{從放寬解回到原問題，並證明終止}
+令 $\mathcal F$ 為原問題可行集合，$\mathcal F_\theta$ 為本輪允許的排程。所有原問題解都沒有重訪，因此
+\[
+ \mathcal F\subseteq\mathcal F_\theta,\qquad
+ \min_{\mathcal F_\theta}A\le\min_{\mathcal F}A
+\]
+（兩集合非空時）。若本輪最佳解沒有重訪，它本身也在 $\mathcal F$，故兩個最小值相等。若放寬集合為空，原問題也無解。
+\sub{內層有幾跳？}
+由前頁不等式及子區間下界，$\key(L_2)\ge\key(L_1)+d_2$。若每條 contact 滿足 $d_c\ge d_{\min}>0$，則第 $j$ 跳的 key 至少為 $g+j d_{\min}$。又因 key 不超過 $T$，
+\[
+ j\le\left\lfloor\frac{T-g}{d_{\min}}\right\rfloor .
+\]
+每個 Label 可選連線有限，每次扣除有限個區間後只產生有限子 Label。有限深度加上有限分支，保證每輪終止。若沒有 contact，初始佇列直接為空。
+\sub{外層有幾輪？}
+每次重搜至少新增一個先前不在 $\theta$ 的節點。最多新增 $|N|$ 次，含初始搜尋至多 $|N|+1$ 輪。這是保守上界。
+\why{若容許零延遲等速迴圈，每跳可能不再推進 key，前述深度界失效。專案另有零延遲反例與方案 C，本文未將該方案混入標準 DSSR。}
+\ans{結論限於固定背景的單包目標，沒有推出多包聯合最優，也沒有給出實用的執行時間上限。}
+
+\ch{7}{虛擬碼與計算複雜度}
+\pg{7.1}{逐包規劃與 DSSR 外層}
+下列虛擬碼採標準 DSSR，對應 \texttt{REPEAT\_RULE = "OLD"}。用 $X$ 表示本包需求與固定背景。搜尋回傳路徑後，由外部呼叫端負責驗證與寫入。
+\begin{algo}
+PLAN-ALL(requests, background)\\
+\>for b in requests ordered by generation time:\\
+\>\>X := snapshot(b, background)\\
+\>\>schedule := PLAN(X)\\
+\>\>if schedule is NONE:\\
+\>\>\>record rejection and continue\\
+\>\>if not VERIFY(X, schedule):\\
+\>\>\>stop with VALIDATION\_FAILED\\
+\>\>background := COMMIT(X, schedule)\\
+\>return background\\[8pt]
+PLAN(X)\\
+\>restricted := empty set\\
+\>loop:\\
+\>\>goal := SEARCH(X, restricted)\\
+\>\>if goal is NONE: return NONE\\
+\>\>schedule := BACKTRACK(goal)\\
+\>\>R := repeated nodes of the reconstructed path\\
+\>\>if R is empty: return schedule\\
+\>\>restricted := restricted union R
+\end{algo}
+\sub{讀程式時要分清的兩種迴圈}
+外層逐包處理，成功才更新背景。內層對同一包重搜，累積受限節點集合，但重新建立佇列。若產生時間相同，本文例子採輸入次序；不同順序可能改變後續結果。
+\why{驗證發現矛盾時應保留輸入與候選排程供追查，不能把它當成網路找不到路的普通拒絕。}
+
+\pg{7.2}{搜尋與候選區間}
+\begin{algo}
+SEARCH(X, restricted)\\
+\>Q, book, tick := empty heap, empty map, 0\\
+\>for c in outgoing(source):\\
+\>\>D := CAND(c, g)\\
+\>\>INSERT(c, SOURCE(D, c), NONE)\\
+\>while Q is not empty:\\
+\>\>L := pop minimum (key, tick) from Q\\
+\>\>if end(L.c) in H: return L\\
+\>\>V := nodes(L) intersect restricted\\
+\>\>for c in outgoing(end(L.c)):\\
+\>\>\>if end(c) in V: continue\\
+\>\>\>lag := max(0, duration(L.c) - duration(c))\\
+\>\>\>D := CAND(c, L.lo + delay(L.c) + lag)\\
+\>\>\>if D is empty: continue\\
+\>\>\>INSERT(c, RELAY(D, L, c), L)\\
+\>return NONE\\[9pt]
+CAND(c, head)\\
+\>tau := S / rate(c)\\
+\>l := max(open(c), head)\\
+\>r := min(close(c) - tau, T - tau - delay(c))\\
+\>if l > r: return empty set\\
+\>D := closed interval [l, r]\\
+\>for [x, y) in reservations(c):\\
+\>\>D := subtract open interval (x - tau, y) from D\\
+\>return D
+\end{algo}
+此處省略從 $X$ 讀取的共用欄位。因為本文設定 hot spot 皆無容量上限，抵達時無須另外做目的地容量篩選。若改為有限容量目的地，第一跳及後續各跳進入目的地時都要補做檢查。
+
+\pg{7.3}{來源、中繼與單一上界}
+\begin{algo}
+SOURCE(D, c)\\
+\>if D is empty: return D\\
+\>P(t) := O\_source(t) + S for t >= g\\
+\>return CAP(D, P, rate(c))\\[8pt]
+RELAY(D, L, c)\\
+\>delta := max(0, duration(L.c) - duration(c))\\
+\>h := L.hi + delay(L.c)\\
+\>U := D restricted to s <= h + delta\\
+\>K := D restricted to s >= h + delta\\
+\>if U is not empty and rate(L.c) differs from rate(c):\\
+\>\>derive uL, uP, uR, Qmax by section 4-1\\
+\>\>for x in background vertices within swept range:\\
+\>\>\>free := M - max(left(x), right(x))\\
+\>\>\>if free >= Qmax: continue\\
+\>\>\>a := free / Qmax\\
+\>\>\>l := x - uR + a * (uR - uP)\\
+\>\>\>r := x - uL - a * (uP - uL)\\
+\>\>\>U := subtract open interval (l, r) from U\\
+\>\>for (l, r) in high segments above M - Qmax:\\
+\>\>\>U := subtract open interval (l - uP, r - uP) from U\\
+\>P(t) := O\_relay(t) + B(t, h, rate(L.c))\\
+\>return merge(U union CAP(K, P, rate(c)))\\[8pt]
+CAP(D, P, r)\\
+\>if D is empty: return D\\
+\>limit := first crossing infimum of P > M, or infinity\\
+\>for each vertex x with top(P, x) > M:\\
+\>\>limit := min(limit, x - (top(P, x) - M) / r)\\
+\>return D restricted to s <= limit
+\end{algo}
+此處兩支都包含分界點，合併後只保留一份。來源起點 $g$ 的 \texttt{top} 只用右側值。
+
+\pg{7.4}{支配、回推與資源更新}
+\begin{algo}
+INSERT(c, D, parent)\\
+\>if D is empty: return\\
+\>V := (nodes(parent) union \{end(c)\}) intersect restricted\\
+\>W := merge all book[c, U] with U subset of V\\
+\>J := merge(minus(D, W))\\
+\>if J is empty: return\\
+\>book[c, V] := merge(book[c, V] union J)\\
+\>for [l, r] in J:\\
+\>\>tick := tick + 1\\
+\>\>L := Label(c, l, r, parent)\\
+\>\>push (l + duration(c) + delay(c), tick, L) into Q\\[8pt]
+BACKTRACK(L)\\
+\>s := L.lo\\
+\>path := [(L.c, s)]\\
+\>while L.pred exists:\\
+\>\>p := L.pred\\
+\>\>delta := max(0, duration(p.c) - duration(L.c))\\
+\>\>s := min(p.hi, s - delay(p.c) - delta)\\
+\>\>prepend (p.c, s) to path\\
+\>\>L := p\\
+\>return path\\[8pt]
+COMMIT(X, path)\\
+\>for (c, s) in path: reserve [s, s + duration(c))\\
+\>for n in path nodes: add own curve to background of n\\
+\>return updated background
+\end{algo}
+約定 $\mathrm{nodes}(\mathrm{NONE})=\{\src\}$。實作可由前驅鏈重建 $V$。驗證時另從實際路徑與時間計算收送曲線，在所有切點檢查兩側。資源更新採逐點相加，再移除不改變曲線的冗餘轉折點。
+
+\pg{7.5}{每次延伸實際要做多少工作？}
+令 $f$ 為該 contact 的預約數，$m$ 為相關背景頂點數，$p$ 為進入一項篩選的區間段數，$b$ 為要扣掉的開區間數。以下先將一次有理數運算當作常數成本，未計分子與分母的位元長度。
+\sub{逐段扣除}
+一次扣除一個開區間時，每一段至多切成兩段，對整個有序互斥集合最多淨增一段。因此逐次重掃的工作量上界為
+\[
+ \sum_{i=0}^{b-1}O(p+i)=O(bp+b^2).
+\]
+候選階段從一段開始，逐筆處理預約，最壞可達 $O(1+f^2)$。平移分支的 $b=O(m+1)$，同樣需要計入每一次扣除及後續合併。
+\sub{可以如何降低成本？}
+若先排序並合併真正重疊的不可行開區間，再與已排序的候選雙指標掃描，集合處理可做到 $O(b\log(b+1)+p+b)$。這是替代實作的分析，現行逐段扣除不能直接套用此界。
+\sub{固定接收與來源}
+取得有序頂點後，單一上界掃描為 $O(m+1)$，再截斷 $p$ 段。另計定位視窗、插入接收切點及程式排序的成本。若完整曲線有 $m_0$ 點，二分定位需 $O(\log(m_0+1))$；以一般排序重建頂點可再需 $O(m\log(m+1))$。
+\why{兩個案例即使背景頂點數相同，若其中一例把可行集合切成很多小段，後續掃描成本也會增加。}
+
+\pg{7.6}{整體搜尋規模與可重現性}
+一輪內令 $L$ 為實際建立的 Label 數，$Q_{\max}^{\rm heap}$ 為佇列最大長度，$D_{\max}$ 為最大前驅鏈長。每個 Label 至多入列、取出各一次，堆積操作合計
+\[
+ O\bigl(L\log(Q_{\max}^{\rm heap}+1)\bigr).
+\]
+逐次重建前驅集合還要計入每次 $O(D_{\max})$ 的走訪。若某次支配檢查需比較 $w$ 組集合、合併 $j$ 段舊紀錄，直接掃描集合與排序合併可耗 $O(w(1+|\theta|)+j\log(j+1))$，另計差集與寫回。
+\sub{空間與最壞情況}
+每條 contact 潛在的受限集合最多 $2^{|\theta|}$ 種。這是組合數上限，無法單憑此式判定本問題為 NP-hard。若共有 $W$ 筆集合鍵與 $J$ 段支配紀錄，使用前驅指標時，單輪額外儲存可按 $O(L+J+W(1+|\theta|)+D_{\max})$ 估計，另加輸入、索引及篩選暫存。各輪成本需加總。
+\sub{文件與程式對照}
+研究基線為專案提交 \texttt{8e28b70}。方法與論證見下列文件：
+\begin{itemize}
+\item \texttt{method\_description\_20261214.md}，第 4、5 章。
+\item \texttt{proposition\_5\_9\_20261214\_v1.1.md}，覆蓋、替代、最早送達與零延遲附錄。
+\item 主程式目錄為 \texttt{src/experiments/dtn\_validation/dtn/}。\newline 搜尋用 \texttt{ours.py}，容量判定用 \texttt{infeasible.py}。\newline 模型與驗證分別見 \texttt{model.py}、\texttt{validate.py}。
+\end{itemize}
+以 Python 3 執行本文件旁的 \texttt{verify\_examples.py}，可核對第五章兩條中繼區間、第一包、第二包與重搜前後的路徑。此腳本使用專案實作，僅作範例回放，獨立的最優性審查仍須依第六章進行。
+\end{document}

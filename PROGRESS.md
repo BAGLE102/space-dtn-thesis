@@ -1,6 +1,12 @@
 # 研究進度
 
-更新日期：2026-12-15
+更新日期：2026-12-21
+
+## 2026-12-21　逐包區間 Label 路由審閱稿
+
+- 新增 [七章 LaTeX 原稿](docs/interval_routing_guide/guide.tex) 與 [第五章回放腳本](docs/interval_routing_guide/verify_examples.py)。採用 8e28b70 的 cut-through、無上限 hot spot 與標準 DSSR，未改演算法。
+- 驗算 A 的可行出發區間 [2,5]，兩包分別於第 7、13 秒送達。獨立教學情境中，重訪 A 的放寬路徑第 7 秒抵達，重搜後直達第 10 秒。以上僅為指定案例的主程式回放。
+- XeLaTeX 編譯兩次得 47 頁，需標楷體（DFKai-SB）。依 .gitignore 保留 PDF 於本機。
 
 ## 2026-12-15（上午）　採標準 DSSR，準備正式實驗
 

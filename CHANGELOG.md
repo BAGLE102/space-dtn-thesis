@@ -1,5 +1,11 @@
 # 更新紀錄
 
+## 2026-12-21　逐包區間 Label 路由審閱稿
+
+- 新增 [七章 LaTeX 原稿](docs/interval_routing_guide/guide.tex) 與 [第五章回放腳本](docs/interval_routing_guide/verify_examples.py)。採用 8e28b70 的 cut-through、無上限 hot spot 與標準 DSSR，未改演算法。
+- 驗算 A 的可行出發區間 [2,5]，兩包分別於第 7、13 秒送達。獨立教學情境中，重訪 A 的放寬路徑第 7 秒抵達，重搜後直達第 10 秒。以上僅為指定案例的主程式回放。
+- XeLaTeX 編譯兩次得 47 頁，需標楷體（DFKai-SB）。依 .gitignore 保留 PDF 於本機。
+
 ## 2026-12-15（演算法教學版簡報 v1.0）
 
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.15.pptx`（腳本 `build_v2_15.js`）：4-2 改成式子表示、支援多段危險時段——L＝M−Q_max；每小段 [t_j,t_{j+1}] 的交點 c_j；往上跨 z_lo^k＝c_j、往下跨 z_hi^k＝c_j；D＝∪(z_lo^k,z_hi^k)；邊界 t_0、t_n；右圖改為兩段危險時段 (11,17)、(25,30)。4-3（1/4）頂點條件加上 k。
