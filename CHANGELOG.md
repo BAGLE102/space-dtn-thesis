@@ -2,6 +2,7 @@
 
 ## 2026-12-22　Buffer 判定會議簡報 v2.17
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.37.pptx`（腳本 `build_v2_37.js`）：4-4 改用等價寫法「已經送掉 D(t) ≥ 必須送掉 E(t)」，s_max ＝ min_t{ t − E(t)÷r_2 }，取代 x_1、x_2 與停止點的正文說明；結果不變。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.36.pptx`（腳本 `build_v2_36.js`）：4-4 可用區間補上完整上下界 max{a, hi_1＋d_1＋Δ} ≤ s ≤ min{s_max, b−τ, T−τ−d}；來源下界 max{a, g}。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.35.pptx`（腳本 `build_v2_35.js`）：4-4 停止點由 s_max＋τ_2 改為固定已知的 x_1＋τ_2，避免循環寫法；`check_44_early_stop.py` 同步更新，20000 組結果一致。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.34.pptx`（腳本 `build_v2_34.js`）：4-4 可用區間頁改為 x_1／x_2、x_3… 分列，並加入停止條件 x ≥ s_max＋τ_2 即停（使用者提出，結果不變只減少檢查）；x_1 定義更正為「開始超過 M」，只碰到 M 不算。`check_44_early_stop.py` 隨機 20000 組驗證，與全掃描及逐點檢查一致。
