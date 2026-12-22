@@ -2,6 +2,7 @@
 
 ## 2026-12-22　Buffer 判定會議簡報 v2.17
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.27.pptx`（腳本 `build_v2_27.js`）：4-3（1/3）改為進來比較快／出去比較快兩張圖，條件各自寫出；全份投影片不再使用 u_L、u_P、u_R。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.26.pptx`（腳本 `build_v2_26.js`）：4-4 補回完整式子（已收、條件、移項、s_max），圖例 s_max＝5.5 以逐點模擬核對；移除 T1、T2 符號，第 2 頁改為「可以出發的區間怎麼算」。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.25.pptx`（腳本 `build_v2_25.js`）：4-3（2/3）改為進來比較快／出去比較快兩張圖，α、β 改寫成「高度 ÷ 斜率」（與原 u_L、u_P、u_R 式以隨機數值核對一致）。
 - 新增 `output/presentations/三角形隨s平移_v1.2.html`：三角形三個角標上 s＋u_L、s＋u_P、s＋u_R，圖下列出兩種情況的值。
