@@ -2,6 +2,7 @@
 
 ## 2026-12-22　Buffer 判定會議簡報 v2.17
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.25.pptx`（腳本 `build_v2_25.js`）：4-3（2/3）改為進來比較快／出去比較快兩張圖，α、β 改寫成「高度 ÷ 斜率」（與原 u_L、u_P、u_R 式以隨機數值核對一致）。
 - 新增 `output/presentations/三角形隨s平移_v1.2.html`：三角形三個角標上 s＋u_L、s＋u_P、s＋u_R，圖下列出兩種情況的值。
 - 新增 `output/presentations/三角形隨s平移_v1.1.html`：數值移到圖表下方並固定欄寬，拖動時版面不再抖動。
 - 新增 `output/presentations/三角形隨s平移_v1.0.html`：可拖動 s 的單檔互動圖，展示剛好接上時三角形只平移、Q_max 不變，並標出不能用的 s。
