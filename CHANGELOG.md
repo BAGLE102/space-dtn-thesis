@@ -2,6 +2,7 @@
 
 ## 2026-12-22　Buffer 判定會議簡報 v2.17
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.30.pptx`（腳本 `build_v2_30.js`）：4-4 改用數學式表示——R(t)（累積已收量）、E(x)（超出量）、s ≤ x−E(x)÷r_2、s_max。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.29.pptx`（腳本 `build_v2_29.js`）：4-4 簡化為「超出」「要提早」兩條式子，圖改為還沒送時的疊圖並標出 x、超出、s_max（圖例 s_max＝4 以逐點模擬核對），推導移到講稿。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.28.pptx`（腳本 `build_v2_28.js`）：4-3 背景轉折點拆成兩頁——（2/4）疊圖標出 x 那一刻的 h 與 q_s(x)，（3/4）換算成不能用的 s；修正原圖把 h 畫成整段時間的空間；共 42 頁。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.27.pptx`（腳本 `build_v2_27.js`）：4-3（1/3）改為進來比較快／出去比較快兩張圖，條件各自寫出；全份投影片不再使用 u_L、u_P、u_R。
