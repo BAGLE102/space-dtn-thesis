@@ -2,6 +2,7 @@
 
 ## 2026-12-22　Buffer 判定會議簡報 v2.17
 
+- 新增 `output/presentations/三角形隨s平移_v1.1.html`：數值移到圖表下方並固定欄寬，拖動時版面不再抖動。
 - 新增 `output/presentations/三角形隨s平移_v1.0.html`：可拖動 s 的單檔互動圖，展示剛好接上時三角形只平移、Q_max 不變，並標出不能用的 s。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.24.pptx`（腳本 `build_v2_24.js`）：第 10 頁後新增「背景 O(t) 怎麼更新」（四列更新表與內插式）；共 41 頁。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.23.pptx`（腳本 `build_v2_23.js`）：第 9 頁後新增「背景 O(t) 怎麼存」（只存轉折點、加入新的一包的更新例），第 9 頁圖上標籤改短避免壓線；共 40 頁。
