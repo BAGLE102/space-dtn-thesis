@@ -7,14 +7,14 @@ def val(p,t):
         if t<=b: return u+(v-u)*(t-a)/(b-a)
     return p[-1][1]
 def bounds(ts,F,M,S,r2,stop):
-    tau=S/r2; sm=None; n=0; prev=None
+    tau=S/r2; sm=None; x1=None; n=0; prev=None
     for t in ts:
-        if stop and sm is not None and t>=sm+tau: break
+        if stop and x1 is not None and t>=x1+tau: break  # 停止點 x1+τ2 固定已知
         if sm is not None: n+=1
         f=F(t)
         if sm is None and f>M:
             sm=t if prev is None or prev[1]>M else prev[0]+(t-prev[0])*(M-prev[1])/(f-prev[1])
-            n+=1
+            x1=sm; n+=1
         if f>M: sm=min(sm,t-(f-M)/r2)
         prev=(t,f)
     return sm,n
