@@ -2,6 +2,10 @@
 
 更新日期：2026-12-21
 
+## Buffer 判定會議簡報 v3.0
+
+- 新增 [雙出口與可行出發區間](output/presentations/Buffer判定_雙出口與可行出發區間_v3.0.pptx)，共 16 頁，含 6 張可編輯曲線圖及逐頁講者備註。以前段雙出口案例與後段節點 A 範例說明背景、分界與區間扣除。已在 PowerPoint 檢查顯示及圖表編輯，未更動演算法。
+
 ## 2026-12-21　逐包區間 Label 路由審閱稿
 
 - 新增 [七章 LaTeX 原稿](docs/interval_routing_guide/guide.tex) 與 [第五章回放腳本](docs/interval_routing_guide/verify_examples.py)。採用 8e28b70 的 cut-through、無上限 hot spot 與標準 DSSR，未改演算法。
