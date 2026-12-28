@@ -2,6 +2,7 @@
 
 ## 2026-12-22　Buffer 判定會議簡報 v2.17
 
+- 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.40.pptx`（腳本 `build_v2_40.js`）：回應 12/23 會議——新增「所有狀況」頁（A、B1～B3、C1～C2、D、E）、老師例子兩頁（12～13 被預約，延得到／延不到），4-1～4-4 右上角標示狀況，三角形最高點註明只看這一包自己，會早到的原因補上被預約擋住。演算法未改。
 - 新增 Ring Road 2×2 對比（`src/experiments/dtn_validation/run_2x2_ring_road.py`、`results_2x2_ring_road/`）：本方法與 SR-CGR × 收完才轉／邊收邊送，3 MB 與 30 MB、10 seeds。演算法未改。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.39.pptx`（腳本 `build_v2_39.js`）：4-4（2/3）的圖改為 O(t)、R(t) 疊圖，標出 E(t)、E(t)÷r_2、t、s_max，與左側式子一一對應。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.38.pptx`（腳本 `build_v2_38.js`）：4-4 拆成三頁——（1/3）梯形、（2/3）最晚出發時間 s_max（圖改回總量與 M）、（3/3）可用區間；D(t) 移到備忘稿，結果不變。
