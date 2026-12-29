@@ -2,6 +2,8 @@
 
 ## 2026-12-22　Buffer 判定會議簡報 v2.17
 
+- 新增 `output/presentations/1230_Buffer判定與演算法說明_v2.46.pptx`（腳本 `build_v2_46.js`，檔名日期改為 1230）：第 14 頁改為「預約可能怎麼擺」（下一段 6 種、上一段 4 種），第 15 頁改為「每個空檔怎麼算」（五種），第 16 頁加入預約擺法窮舉。
+- 新增 `src/experiments/relay_case_enumeration/enumerate_reservations.py`：上一段 5 格、下一段 8 格的預約擺法全部列舉，884,736 種組合，與逐一試的答案 0 不一致。演算法未改。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.45.pptx`（腳本 `build_v2_45.js`）：只改第 14 頁備忘稿「指紅字那列」→「指藍底那列」與封面版本號。
 - 新增 `output/presentations/1216_Buffer判定與演算法說明_v2.44.pptx`（腳本 `build_v2_44.js`，66 頁）：把各種狀況圖解附錄 14 頁接在最後（第 53～66 頁），全部設為隱藏；前 52 頁只改封面版本號。
 - 新增附錄草稿 `output/presentations/1216_附錄_各種狀況圖解_v1.0.pptx`（腳本 `build_appendix_v1_0.js`，14 頁）：第 14、15 頁表格的每一列各畫一頁；例子用 `check_appendix.py` 和主程式核對，全部一致。尚未併入主簡報。
