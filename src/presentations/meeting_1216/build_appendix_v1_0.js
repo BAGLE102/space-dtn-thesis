@@ -168,4 +168,4 @@ chk(one('目的地', '只收進來，不用再送。', { keep: true, S: 4, r1: 1
   [['條件', '到 hot spot 了'], ['假設', 'hot spot 的 buffer 沒有上限'], ['怎麼算', '不用查']], '沒有上限，所以不用檢查',
   '最後是目的地 hot spot。只收進來，不用再送。\n\n【指圖】第 10 到 14 秒收完，之後就留在 hot spot。\n\n因為假設 hot spot 的 buffer 沒有上限，所以不用查。\n\n（老師若問為什麼：沿用學長的設定。）\n\n' + D0), 4);
 if (k !== N) throw new Error('頁數 ' + k);
-pres.writeFile({ fileName: OUT }).then(f => console.log('wrote', f));
+if (!global.APPEND) pres.writeFile({ fileName: OUT }).then(f => console.log('wrote', f));
